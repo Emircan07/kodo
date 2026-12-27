@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0b"><title>Kōdo — Piyasa</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/kodo.css"><link rel="stylesheet" href="/css/dashboard.css">
+  <script src="/js/dashboard.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <button id="mobile-watchlist-button" class="icon-button rail-toggle" type="button" aria-controls="watch-rail" aria-expanded="false" aria-label="Borsaları ve izleme listesini aç"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button>
+    <a class="brand" href="/" aria-label="Kōdo ana sayfa"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 2v20M17 6v14" /><rect x="4.5" y="6" width="5" height="10" rx="1" /><rect x="14.5" y="10" width="5" height="6" rx="1" /></svg><span>kōdo</span></a>
+    <span class="page-name" id="breadcrumb-page">Spot işlem</span>
+    <nav class="top-nav" aria-label="Uygulama sayfaları">
+      <button class="nav-link current" type="button" data-page="market" aria-current="page">Piyasa</button>
+      <button class="nav-link" type="button" data-page="bot">Botlar</button>
+      <button class="nav-link" type="button" data-page="portfolio">Portföy</button>
+      <button class="nav-link" type="button" data-page="orders">İşlemler</button>
+    </nav>
+    <div class="top-tools">
+      <div class="market-health"><i class="connection-dot"></i><span id="market-status">Piyasa bağlanıyor</span></div>
+      <span class="environment-tag" id="environment-tag">TESTNET</span>
+      <button id="command-trigger" class="command-trigger" type="button" aria-haspopup="dialog" aria-expanded="false"><span>Ara</span><kbd id="command-shortcut-hint">Ctrl K</kbd></button>
+      <button id="settings-button" class="icon-button" type="button" aria-label="Borsa API ayarları"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg></button>
+    </div>
+  </header>
+
+  <aside class="watch-rail" id="watch-rail" aria-labelledby="watch-rail-heading">
+    <div class="rail-head"><h2 id="watch-rail-heading">Borsalar</h2><button id="add-watchlist-button" class="icon-button" type="button" aria-label="İzleme listesine varlık ekle"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg></button></div>
+    <section class="exchange-group">
+      <div class="exchange-head">
+        <button class="exchange active" id="exchange-binance" data-market="BINANCE_SPOT" type="button" aria-current="true"><i class="connection-dot"></i><b>Binance</b><small id="sidebar-environment">Testnet</small><span class="group-count num" data-group-count="BINANCE_SPOT"></span></button>
+        <button class="icon-button group-toggle" type="button" data-group-toggle="BINANCE_SPOT" aria-expanded="true" aria-controls="watchlist-binance" aria-label="Binance listesini daralt"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" /></svg></button>
+      </div>
+      <div id="watchlist-binance" class="watchlist-items" data-market-list="BINANCE_SPOT"></div>
+    </section>
+    <section class="exchange-group">
+      <div class="exchange-head">
+        <button class="exchange" id="exchange-alpaca" data-market="US_STOCKS" type="button" aria-current="false"><i class="connection-dot"></i><b>Alpaca</b><small id="sidebar-alpaca-status">Paper</small><span class="group-count num" data-group-count="US_STOCKS"></span></button>
+        <button class="icon-button group-toggle" type="button" data-group-toggle="US_STOCKS" aria-expanded="true" aria-controls="watchlist-alpaca" aria-label="Alpaca listesini daralt"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" /></svg></button>
+      </div>
+      <div id="watchlist-alpaca" class="watchlist-items" data-market-list="US_STOCKS"></div>
+    </section>
+  </aside>
+  <button class="rail-backdrop" id="rail-backdrop" type="button" aria-label="Borsalar panelini kapat" hidden></button>
+
+  <main class="main-area" id="market">
+    <section class="market-heading" data-app-page="market">
+      <div class="pair-title"><span class="coin-icon large" id="selected-coin-icon">₿</span><div><div class="pair-name"><span id="selected-market-base">Bitcoin</span> <span id="market-separator">/</span> <span id="selected-market-quote">Tether</span></div><div class="pair-meta"><span id="selected-market-symbol">BTCUSDT</span> · Binance Spot · 1 dakikalık mumlar</div></div></div>
+      <div class="price-block"><div class="price-row"><strong id="price" class="num loading-skeleton">—</strong><span id="price-unit" class="price-unit">USDT</span><span id="price-change" class="change-pill num" title="Grafikte seçili aralıktaki değişim">—</span></div><div class="price-caption"><span id="price-source">Canlı fiyat</span> · <span id="price-updated">Veri bekleniyor</span></div></div>
+    </section>
+
+    <section class="workspace-grid" data-app-page="market" aria-label="Piyasa ve emir alanı">
+      <section class="chart-panel panel" aria-labelledby="chart-heading">
+        <div class="chart-toolbar"><div><h1 id="chart-heading">Fiyat hareketi</h1><p id="chart-market-caption">Gerçek BTC/USDT fiyat geçmişi</p></div><div class="range-tabs" role="group" aria-label="Grafik zaman aralığı"><button type="button" data-range="60" class="range-button active" aria-pressed="true">1 sa</button><button type="button" data-range="180" class="range-button" aria-pressed="false">3 sa</button><button type="button" data-range="300" class="range-button" aria-pressed="false">5 sa</button></div></div>
+        <div class="chart-wrap"><canvas id="price-chart" aria-label="Mum fiyat grafiği"></canvas><div id="chart-empty" class="chart-empty">Fiyat verisi yükleniyor…</div><div id="chart-tooltip" class="chart-tooltip num" role="status"></div></div>
+        <div class="chart-axis num"><span id="chart-start">—</span><span id="chart-pair-label">BTC / USDT <i class="connection-dot"></i></span><span id="chart-end">—</span></div>
+      </section>
+
+      <aside class="trade-panel panel" aria-labelledby="trade-heading">
+        <div class="trade-title"><h2 id="trade-heading">Emir</h2><p id="trade-selected-pair">BTC / USDT · Piyasa emri</p></div>
+        <div class="side-switch" role="group" aria-label="Alış veya satış"><button type="button" class="side-choice buy selected" data-side="BUY" aria-pressed="true">Al</button><button type="button" class="side-choice sell" data-side="SELL" aria-pressed="false">Sat</button></div>
+        <form id="manual-trade-form" class="trade-form">
+          <label for="manual-trade-amount" id="manual-trade-amount-label">Harcanacak tutar <span>USDT</span></label>
+          <div class="amount-field"><input id="manual-trade-amount" class="num" type="number" min="0.00000001" step="any" inputmode="decimal" placeholder="0,00" required><button type="button" id="max-amount">Tümü</button></div>
+          <dl class="trade-facts">
+            <div><dt>Kullanılabilir</dt><dd id="available-balance" class="num">— USDT</dd></div>
+            <div><dt id="estimated-label">Yaklaşık miktar</dt><dd id="estimated-quantity" class="num">— BTC</dd></div>
+          </dl>
+          <p id="trade-breakdown" class="trade-breakdown num" aria-live="polite"></p>
+          <button id="manual-trade-submit" class="button button-buy" type="submit">Alış emrini gözden geçir</button>
+          <p id="manual-trade-message" class="form-message" role="status" aria-live="polite"></p>
+        </form>
+        <p class="trade-note">Emir piyasa fiyatından gerçekleşir; göndermeden önce onay istenir.</p>
+      </aside>
+    </section>
+
+    <section class="home-quick-grid" data-app-page="market" aria-label="Hesap ve bot özeti">
+      <article class="home-total-summary"><h2>Toplam varlık</h2><strong id="home-total-balance" class="num loading-skeleton">—</strong><p>Binance hesabının yaklaşık toplam değeri</p></article>
+      <article class="home-bot-summary"><h2>Botlar · <span id="home-bot-market-label">Binance Spot</span></h2><strong id="home-bot-status">Her sembolün botu ayrı yönetilir</strong><a class="text-link" href="#bot" data-open-page="bot">Botları yönet</a></article>
+    </section>
+    <div class="page-heading" data-app-page="portfolio"><div><h1>Portföy</h1><p id="sub-balances">Varlık dağılımın ve işlem performansın</p></div><div class="portfolio-total"><span id="total-balance-label">Toplam portföy değeri</span><strong id="total-balance" class="num loading-skeleton">—</strong></div></div>
+    <section class="overview-strip" data-app-page="portfolio" aria-label="Portföy özeti">
+      <div class="overview-cell"><span>Bot kâr/zararı (gerçekleşen)</span><strong id="pnl" class="num">—</strong><small id="pnl-pct">Tüm bot işlemlerinden</small><small id="pnl-equity" class="num"></small></div>
+      <div class="overview-cell"><span>Portföydeki varlıklar</span><strong id="portfolio-holding-count" class="num">—</strong><small>Bakiyesi bulunan coin türü</small></div>
+    </section>
+    <section class="portfolio-assets panel" data-app-page="portfolio" aria-labelledby="portfolio-assets-heading">
+      <div class="section-head"><div><h2 id="portfolio-assets-heading">Varlık dağılımı</h2><p>Binance coinlerin ve Alpaca Paper hisse pozisyonların; her biri kendi hesabının para biriminde</p></div><span id="asset-holdings-caption" class="meta"></span></div>
+      <div class="portfolio-controls"><label for="portfolio-sort">Sırala<select id="portfolio-sort"><option value="value-desc">Değer · yüksekten düşüğe</option><option value="value-asc">Değer · düşükten yükseğe</option><option value="name-asc">Ad · A–Z</option><option value="amount-desc">Bakiye · yüksekten düşüğe</option></select></label><label class="check-field" for="portfolio-watchlist-only"><input id="portfolio-watchlist-only" type="checkbox"><span>Yalnızca izleme listemdekiler</span></label></div>
+      <div class="table-scroll"><table class="asset-table"><thead><tr><th>Varlık</th><th class="num">Bakiye</th><th class="num">Değer</th><th>Hesaptaki payı</th></tr></thead><tbody id="asset-holdings-body"><tr><td colspan="4" class="table-empty">Portföy yükleniyor…</td></tr></tbody></table></div>
+    </section>
+
+    <section class="page-content-grid" aria-label="Botlar">
+      <article class="bot-panel" id="bot-panel" data-app-page="bot">
+        <div class="page-heading"><div><h1 id="bot-market-heading">Botlar</h1><p>İzleme listendeki her sembol için ayrı bir RSI botu. Binance ve Alpaca botları aynı anda çalışabilir.</p></div><div class="bot-bulk-actions" role="group" aria-label="Tüm botlar"><button id="bots-start-all" class="button button-subtle" type="button">Tümünü başlat</button><button id="bots-stop-all" class="button button-quiet" type="button">Tümünü durdur</button></div></div><p id="bot-bulk-message" class="form-message" role="status" aria-live="polite"></p>
+        <section class="bot-limits panel" aria-labelledby="bot-limits-heading">
+          <div class="bot-limits-head"><div><h2 id="bot-limits-heading">Limitler</h2><p id="bot-limits-state">Yükleniyor…</p></div><button id="bot-pause" class="button button-danger" type="button">Acil durdur</button></div>
+          <form id="bot-limits-form">
+            <fieldset id="bot-limits-fields" aria-labelledby="bot-limits-heading" disabled>
+              <label for="limit-daily-loss">Günlük zarar (%)<input id="limit-daily-loss" type="number" inputmode="decimal" min="0.01" max="5" step="0.01" placeholder="Kapalı"></label>
+              <label for="limit-daily-entries">Günlük alım<input id="limit-daily-entries" type="number" inputmode="numeric" min="1" max="20" step="1" placeholder="Kapalı"></label>
+              <label for="limit-position">Azami pozisyon (%)<input id="limit-position" type="number" inputmode="decimal" min="0.01" max="50" step="0.01" placeholder="Kapalı"></label>
+              <button class="button" type="submit">Kaydet</button>
+            </fieldset>
+          </form>
+          <p class="bot-limits-hint">Boş bırakılan limit kapalıdır. Limitler yalnızca yeni alımı durdurur; satışlar sürer.</p>
+          <ul id="bot-limits-markets" class="bot-limits-markets"></ul>
+          <p id="bot-limits-message" class="form-message" role="status" aria-live="polite"></p>
+        </section>
+        <div id="bot-instances" class="bot-instances" aria-live="polite"><p class="bot-instances-state">İzleme listendeki semboller yükleniyor…</p></div>
+      </article>
+    </section>
+
+    <section class="orders-panel" id="orders" data-app-page="orders" aria-labelledby="orders-heading">
+      <div class="page-heading"><div><h1 id="orders-heading">İşlemler</h1><p>Emirlerini tarih aralığına ve işlemi yapana göre bul · <span id="orders-count">Emirler yükleniyor…</span></p></div><button id="orders-clear-filter" class="button" type="button">Geçmişi temizle</button></div>
+      <p id="orders-cleared-note" class="orders-cleared" hidden><span id="orders-cleared-text"></span> Kayıtlar silinmedi. <button id="orders-show-all" class="text-link" type="button">Tüm geçmişi göster</button></p>
+      <form id="orders-filter-form" class="orders-filters"><label for="orders-date-from">Başlangıç<input id="orders-date-from" type="date"></label><label for="orders-date-to">Bitiş<input id="orders-date-to" type="date"></label><label for="orders-performed-by">İşlemi yapan<select id="orders-performed-by"><option value="ALL">Herkes</option><option value="USER">Kullanıcı</option><option value="BOT">Bot</option></select></label><button class="button button-subtle" type="submit">Filtrele</button><button id="orders-reset-filter" class="button button-quiet" type="button">Filtreleri sıfırla</button></form>
+      <div class="panel table-scroll"><table><thead><tr><th>Yön</th><th>Sembol</th><th class="num">Fiyat</th><th class="num">Miktar</th><th>Kaynak</th><th>Durum</th><th class="num">Zaman</th></tr></thead><tbody id="orders-body"><tr><td colspan="7" class="table-empty">Emirler yükleniyor…</td></tr></tbody></table></div>
+      <div class="orders-more"><button id="orders-load-more" class="button button-subtle" type="button" hidden>Daha eski emirleri yükle</button></div>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Sayfalar">
+    <button class="nav-link current" type="button" data-page="market" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3v18M17 6v13" /><rect x="4.5" y="7" width="5" height="9" rx="1" /><rect x="14.5" y="9" width="5" height="6" rx="1" /></svg>Piyasa</button>
+    <button class="nav-link" type="button" data-page="bot"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="8" width="14" height="11" rx="2" /><path d="M12 4v4M9 13h.01M15 13h.01" /></svg>Botlar</button>
+    <button class="nav-link" type="button" data-page="portfolio"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8" /><path d="M12 4v8l6 4" /></svg>Portföy</button>
+    <button class="nav-link" type="button" data-page="orders"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 7h14M5 12h14M5 17h9" /></svg>İşlemler</button>
+    <a class="nav-link" href="/settings.html"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></svg>Ayarlar</a>
+  </nav>
+</div>
+
+<div id="watchlist-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="watchlist-modal-title"><button class="modal-backdrop" type="button" data-action="toggle-watchlist-modal" aria-label="Pencereyi kapat"></button><section class="modal-card"><div class="modal-head"><div><h2 id="watchlist-modal-title">İzleme listen</h2><p id="watchlist-modal-description">Binance Spot paritelerini ya da Alpaca Paper hisselerini ekle.</p></div><button data-action="toggle-watchlist-modal" class="icon-button" type="button" aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div><div class="market-picker" role="group" aria-label="Varlık piyasası"><button type="button" class="market-picker-option active" data-watchlist-market="BINANCE_SPOT">Binance</button><button type="button" class="market-picker-option" data-watchlist-market="US_STOCKS">Alpaca</button></div><div id="watchlist-modal-current" class="watchlist-modal-current"></div><label id="symbol-search-label" class="watchlist-search-label" for="symbol-search">Coin veya parite ara</label><input id="symbol-search" class="watchlist-search" type="search" autocomplete="off" placeholder="Örn. bitcoin, ETH veya btc/usdt"><div id="symbol-search-results" class="symbol-search-results" role="listbox" aria-label="Piyasa sembolleri"></div><p id="watchlist-message" class="form-message" role="status" aria-live="polite"></p></section></div>
+<div id="command-menu" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="command-menu-title"><button class="modal-backdrop" type="button" data-action="close-command-menu" aria-label="Komut menüsünü kapat"></button><section class="command-card"><label class="command-search-label" id="command-menu-title" for="command-search">Nereye gitmek istersin?</label><input id="command-search" type="search" autocomplete="off" aria-controls="command-results" aria-autocomplete="list" placeholder="Sayfa veya işlem ara…"><div id="command-results" class="command-results" role="listbox" aria-label="Komutlar"></div><p class="command-footer"><span><kbd>↑</kbd><kbd>↓</kbd> gezin</span><span><kbd>Enter</kbd> aç</span><span><kbd>Esc</kbd> kapat</span></p></section></div>
+<div id="app-toast" class="app-toast" role="status" aria-live="polite" aria-atomic="true"><span id="app-toast-message"></span><button id="app-toast-action" type="button" hidden>Geri al</button></div>
+</body></html>

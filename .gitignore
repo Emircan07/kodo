@@ -1,0 +1,76 @@
+# ==========================================
+# Hassas Dosyalar & Ortam Değişkenleri (GÜVENLİK)
+# ==========================================
+.env
+.env.local
+*.env
+*.pem
+*.key
+
+# ==========================================
+# Maven & Build Çıktıları
+# ==========================================
+target/
+.m2r/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+HELP.md
+
+# ==========================================
+# IntelliJ IDEA
+# ==========================================
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+# ==========================================
+# Eclipse & STS (Spring Tool Suite)
+# ==========================================
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+# ==========================================
+# VS Code & NetBeans
+# ==========================================
+.vscode/
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# ==========================================
+# İşletim Sistemi ve Log Dosyaları
+# ==========================================
+*.log
+.DS_Store
+Thumbs.db
+
+# Tool outputs
+graphify-out/
+.superpowers/
+
+# Impeccable tool state (regenerated locally)
+.impeccable/hook.cache.json
+.impeccable/edge-profile/
+
+# Secrets and local overrides (in addition to .env above)
+.env.*
+!.env.example
+*.p12
+*.jks
+*.pfx
+credentials.json
+application-local.yaml
+application-local.properties

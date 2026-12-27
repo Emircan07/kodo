@@ -1,0 +1,73 @@
+
+server:
+  # This computer only: there is no sign-in.
+  address: 127.0.0.1
+  port: ${KODO_PORT:8322}
+  compression:
+    enabled: true
+  # Production-safe error responses: never leak stack traces, exception text or binding details.
+  error:
+    include-stacktrace: never
+    include-message: never
+    include-binding-errors: never
+    include-exception: false
+    whitelabel:
+      enabled: false
+
+# Only the health endpoint is exposed, without details; metrics/env/heapdump stay off the web.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+spring:
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          # Always ask first, so an update never runs against old scripts.
+          no-cache: true
+
+  application:
+    name: kodo
+
+  threads:
+    virtual:
+      enabled: true
+
+  # Address and password come from LocalRuntime, which starts the embedded PostgreSQL.
+  datasource:
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    open-in-view: false
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+logging:
+  level:
+    com.binance.connector.client.utils.RequestHandler: "OFF"
+
+binance:
+  api:
+    base-url: https://testnet.binance.vision
+    market-data-url: https://data-api.binance.vision
+    ws-url: wss://stream.binance.com:9443
+  # Optional HTTP proxy for Binance traffic only, e.g. http://user:password@proxy.example:3128
+  proxy:
+    url: ${BINANCE_PROXY_URL:}
+
+app:
+  # Real-money Binance trading stays off: only Testnet and Alpaca Paper work.
+  live-trading-enabled: false

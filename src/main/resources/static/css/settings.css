@@ -1,0 +1,46 @@
+/* Kōdo account and settings on the Grafit tokens (kodo.css).
+   Desktop: a 280px account column + 16px gap + settings (label 260 + 16 + panel). Centred column of 1152. */
+.profile-topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 24px; padding-top: env(safe-area-inset-top); background: var(--ground); border-bottom: 1px solid var(--border); }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 650; letter-spacing: -.02em; }
+.brand-mark { width: 24px; height: 24px; fill: var(--accent); stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; }
+.brand-mark rect:last-of-type { fill: none; }
+.profile-shell { width: min(1152px, 100%); margin: 0 auto; padding: 32px 24px 64px; }
+.profile-intro { margin-bottom: 24px; }
+.profile-intro h1 { font-size: var(--fs-title); line-height: 30px; font-weight: 650; }
+.profile-intro p { margin-top: 4px; color: var(--muted); }
+
+
+.profile-content { display: grid; gap: 32px; }
+.settings-section { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: var(--gap); padding-top: 32px; border-top: 1px solid var(--border); }
+.settings-section:first-of-type { padding-top: 0; border-top: 0; }
+.settings-label { display: grid; align-content: start; gap: 6px; padding-top: 6px; }
+.settings-label h2 { font-size: var(--fs-section); font-weight: 600; }
+.settings-label p { color: var(--muted); font-size: 13px; }
+.paper-pill { justify-self: start; margin-top: 4px; padding: 2px 8px; border-radius: var(--radius-chip); background: var(--active); color: var(--muted); font-size: var(--fs-small); font-weight: 500; }
+.settings-panel { display: grid; gap: 16px; padding: var(--card-pad); }
+.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.profile-field { display: grid; gap: 8px; }
+.alpaca-form { display: grid; gap: 16px; }
+.alpaca-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.action-group { display: flex; gap: 8px; }
+.broker-notice { color: var(--muted); }
+.broker-notice.error { color: var(--negative); }
+.alpaca-account { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: var(--radius-control); }
+.alpaca-account div { display: grid; gap: 2px; padding: 12px; }
+.alpaca-account div + div { border-left: 1px solid var(--border); }
+.alpaca-account span { color: var(--faint); font-size: var(--fs-small); }
+.alpaca-account strong { font-weight: 600; }
+.alpaca-account strong.error { color: var(--negative); }
+
+@media (max-width: 960px) {
+  .settings-section { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .profile-topbar { padding: 0 16px; }
+  .profile-shell { padding: 24px 16px 48px; }
+  .field-grid { grid-template-columns: minmax(0, 1fr); }
+  .alpaca-account { grid-template-columns: 1fr 1fr; }
+  .alpaca-account div:nth-child(3) { border-left: 0; }
+  .alpaca-account div:nth-child(n+3) { border-top: 1px solid var(--border); }
+  .alpaca-actions .button { width: 100%; }
+}
