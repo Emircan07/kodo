@@ -78,3 +78,7 @@ node bin/kodo.mjs
 ```
 
 The tests start their own temporary database. `KODO_DATA` changes the data folder and `KODO_PORT` the port, so you can try changes without touching your own data. The trading rule is in `strategy/RsiStrategyService.java`, the pages in `src/main/resources/static`.
+
+## License
+
+[PolyForm Noncommercial 1.0.0](LICENSE.md). You may use, change and share Kōdo for noncommercial purposes. Selling it or using it commercially needs separate permission. Keep the license and the [NOTICE](NOTICE) line with every copy.

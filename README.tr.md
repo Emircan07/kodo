@@ -76,3 +76,7 @@ node bin/kodo.mjs
 ```
 
 Testler kendi geçici veritabanını açar. `KODO_DATA` veri klasörünü, `KODO_PORT` portu değiştirir; böylece değişiklikleri kendi verine dokunmadan denersin. Alım satım kuralı `strategy/RsiStrategyService.java` dosyasında, sayfalar `src/main/resources/static` içindedir.
+
+## Lisans
+
+[PolyForm Noncommercial 1.0.0](LICENSE.md). Kōdo'yu ticari olmayan amaçlarla kullanabilir, değiştirebilir ve paylaşabilirsin. Satmak ya da ticari amaçla kullanmak için ayrıca izin gerekir. Her kopyada lisansı ve [NOTICE](NOTICE) satırını koru. Bu bir özettir; geçerli olan İngilizce lisans metnidir.

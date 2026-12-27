@@ -2,10 +2,11 @@
   "name": "kodo",
   "version": "0.1.0",
   "description": "RSI trading bot that runs on your own computer, for Binance Testnet and Alpaca Paper",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "private": true,
   "type": "module",
   "repository": "github:Emircan07/kodo",
   "bin": { "kodo": "bin/kodo.mjs" },
-  "files": ["bin", "src/main", "pom.xml", "mvnw", "mvnw.cmd", ".mvn"],
+  "files": ["NOTICE", "bin", "src/main", "pom.xml", "mvnw", "mvnw.cmd", ".mvn"],
   "engines": { "node": ">=20" }
 }
