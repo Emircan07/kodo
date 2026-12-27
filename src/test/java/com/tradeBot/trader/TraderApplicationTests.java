@@ -32,6 +32,10 @@ class TraderApplicationTests {
             assertEquals(200, status(port, "/api/user/api-keys", null));
             assertEquals(403, status(port, "/api/user/api-keys", "https://example.com"));
             assertEquals(200, status(port, "/", null));
+            // A browser that kept the pages of an older version must get the new ones.
+            HttpRequest again = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/index.html"))
+                    .header("If-Modified-Since", "Fri, 01 Jan 2100 00:00:00 GMT").build();
+            assertEquals(200, HttpClient.newHttpClient().send(again, HttpResponse.BodyHandlers.discarding()).statusCode());
         });
 
         leaveServerRunning(directory);

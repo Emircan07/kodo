@@ -28,6 +28,8 @@ spring:
   web:
     resources:
       cache:
+        # Files in the jar all carry the same date, so browsers would keep the pages of the previous version.
+        use-last-modified: false
         cachecontrol:
           # Always ask first, so an update never runs against old scripts.
           no-cache: true
