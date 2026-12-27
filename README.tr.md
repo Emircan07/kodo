@@ -6,7 +6,7 @@ Kendi bilgisayarında çalışan bir alım satım botu. **Binance Spot Testnet**
 
 > **Yatırım tavsiyesi değildir.** Kōdo öğrenmek ve denemek içindir. Gerçek parayla işlem kapalıdır. Deneme ağındaki sonuçlar, bir stratejinin gerçek piyasada ne kazandıracağını göstermez.
 
-![Botlar sayfası: üstte günlük limitler, altta RSI göstergesiyle BTCUSDT botu](docs/images/bots.png)
+![Botlar sayfası: üstte günlük limitler, altta RSI göstergesiyle BTCUSDT botu](docs/images/bots.tr.png)
 
 ## Ne yapar
 
@@ -14,6 +14,8 @@ Kendi bilgisayarında çalışan bir alım satım botu. **Binance Spot Testnet**
 - **Limitler:** Günlük azami zararı, günlük alım sayısını ve pozisyon büyüklüğünü belirlersin. **Acil durdur** tüm yeni alımları hemen keser; satışlar sürer.
 - **Elle emir:** Grafik sayfasından piyasa fiyatıyla alıp satabilirsin; göndermeden önce onay istenir.
 - **Portföy ve geçmiş:** Bakiyelerin, gerçekleşen kâr ve zararın ve bütün emirler; hangisini senin, hangisini botun verdiği yazar.
+
+Arayüz Türkçe ve İngilizcedir. Tarayıcının dilini izler; sağ üstteki **TR** / **EN** düğmesiyle değiştirebilirsin.
 
 ## Kurulum
 
@@ -72,10 +74,11 @@ Java 25, Spring Boot, PostgreSQL ve sade HTML, CSS, JavaScript.
 
 ```sh
 ./mvnw test
+node --test src/test/js/i18n.test.mjs
 node bin/kodo.mjs
 ```
 
-Testler kendi geçici veritabanını açar. `KODO_DATA` veri klasörünü, `KODO_PORT` portu değiştirir; böylece değişiklikleri kendi verine dokunmadan denersin. Alım satım kuralı `strategy/RsiStrategyService.java` dosyasında, sayfalar `src/main/resources/static` içindedir.
+Testler kendi geçici veritabanını açar. `KODO_DATA` veri klasörünü, `KODO_PORT` portu değiştirir; böylece değişiklikleri kendi verine dokunmadan denersin. Alım satım kuralı `strategy/RsiStrategyService.java` dosyasında, sayfalar `src/main/resources/static` içindedir. Metinler Türkçe yazılır, İngilizceleri `static/js/i18n.js` dosyasındadır; eksik kalan olursa bir test hata verir.
 
 ## Lisans
 

@@ -37,12 +37,12 @@ function createIdempotencyKey() {
   return [...bytes].map((byte, index) => `${[4, 6, 8, 10].includes(index) ? '-' : ''}${byte.toString(16).padStart(2, '0')}`).join('');
 }
 const commandItems = [
-  { label: 'Piyasa', hint: 'Grafik ve emir alanı', page: 'market', key: '1' },
-  { label: 'Portföy', hint: 'Varlıklar ve performans', page: 'portfolio', key: '2' },
-  { label: 'Botlar', hint: 'RSI botlarını yönet', page: 'bot', key: '3' },
-  { label: 'İşlem geçmişi', hint: 'Emirleri filtrele', page: 'orders', key: '4' },
-  { label: 'İzleme listesine varlık ekle', hint: 'Coin veya hisse ara', action: openWatchlistModal },
-  { label: 'Ayarlar', hint: 'Borsa API bağlantıları', action: () => window.location.assign('/settings.html') }
+  { label: t('Piyasa'), hint: t('Grafik ve emir alanı'), page: 'market', key: '1' },
+  { label: t('Portföy'), hint: t('Varlıklar ve performans'), page: 'portfolio', key: '2' },
+  { label: t('Botlar'), hint: t('RSI botlarını yönet'), page: 'bot', key: '3' },
+  { label: t('İşlem geçmişi'), hint: t('Emirleri filtrele'), page: 'orders', key: '4' },
+  { label: t('İzleme listesine varlık ekle'), hint: t('Coin veya hisse ara'), action: openWatchlistModal },
+  { label: t('Ayarlar'), hint: t('Borsa API bağlantıları'), action: () => window.location.assign('/settings.html') }
 ];
 
 function authHeaders(json = false) {
@@ -54,11 +54,11 @@ function priceDigits(value) {
   if (!Number.isFinite(n) || n === 0 || n >= 1) return 2;
   return Math.min(8, Math.max(4, Math.ceil(-Math.log10(n)) + 3));
 }
-function signed(value, prefix = '') { const number = Number(value || 0); return `${number >= 0 ? '+' : '−'}${prefix}${money(Math.abs(number))}`; }
+function signed(value, percent = false) { const number = Number(value || 0); const amount = money(Math.abs(number)); return `${number >= 0 ? '+' : '−'}${percent ? t`%${amount}` : amount}`; }
 function formatPrice(value) { return money(value, priceDigits(value)); }
 function money(value, digits = 2) {
   const n = Number(value);
-  return Number.isFinite(n) ? n.toLocaleString('tr-TR', { minimumFractionDigits: digits, maximumFractionDigits: digits }) : '—';
+  return Number.isFinite(n) ? n.toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }) : '—';
 }
 const coinMarks = {
   BTC: { text: '₿' },
@@ -169,13 +169,13 @@ function persistSelectedSymbol(market, symbol) {
   else delete selectedSymbolsByMarket[market];
   sessionStorage.setItem('selectedSymbolsByMarket', JSON.stringify(selectedSymbolsByMarket));
 }
-function resetChartForSelection(message = 'Mum verisi yükleniyor…') {
+function resetChartForSelection(message = t('Mum verisi yükleniyor…')) {
   candleRequestId++;
   candles = [];
   selectedPrice = 0;
   selectedPriceAt = 0;
   $('price').textContent = '—';
-  $('price-updated').textContent = 'Veri bekleniyor';
+  $('price-updated').textContent = t('Veri bekleniyor');
   $('price-change').textContent = '—'; $('price-change').classList.remove('down');
   $('chart-start').textContent = '—';
   $('chart-end').textContent = '—';
@@ -191,7 +191,7 @@ function setActiveExchange(market) {
     button.classList.toggle('active', active);
     button.setAttribute('aria-current', String(active));
   });
-  $('environment-tag').textContent = isEquityMarket() ? 'ALPACA PAPER' : (dashboard?.binanceEnvironment === 'LIVE' ? 'CANLI' : 'TESTNET');
+  $('environment-tag').textContent = isEquityMarket() ? 'ALPACA PAPER' : (dashboard?.binanceEnvironment === 'LIVE' ? t('CANLI') : 'TESTNET');
   $('environment-tag').classList.toggle('live', !isEquityMarket() && dashboard?.binanceEnvironment === 'LIVE');
   const label = isEquityMarket() ? 'Alpaca Paper' : 'Binance Spot';
   $('home-bot-market-label').textContent = label;
@@ -202,22 +202,22 @@ function updateSelectedMarket() {
   $('selected-market-base').textContent = equity ? (pair.displayName || pair.symbol) : (pair.baseAsset === 'BTC' ? 'Bitcoin' : pair.baseAsset);
   $('selected-market-quote').textContent = equity ? '' : (pair.quoteAsset === 'USDT' ? 'Tether' : pair.quoteAsset);
   $('market-separator').hidden = equity;
-  $('chart-market-caption').textContent = equity ? 'Alpaca Paper · IEX gerçek piyasa verisi' : `Gerçek ${pairLabel(pair)} fiyat geçmişi`;
+  $('chart-market-caption').textContent = equity ? t('Alpaca Paper · IEX gerçek piyasa verisi') : t`Gerçek ${pairLabel(pair)} fiyat geçmişi`;
   const meta = document.querySelector('.pair-meta');
   meta.replaceChildren();
   const symbol = document.createElement('span'); symbol.id = 'selected-market-symbol'; symbol.textContent = pair.symbol;
-  const marketLabel = document.createTextNode(equity ? ' · Alpaca Paper · IEX · 1 dakikalık mumlar' : ' · Binance Spot · 1 dakikalık mumlar');
+  const marketLabel = document.createTextNode(equity ? t(' · Alpaca Paper · IEX · 1 dakikalık mumlar') : t(' · Binance Spot · 1 dakikalık mumlar'));
   meta.append(symbol, marketLabel);
   const chartPair = document.createTextNode(`${pairLabel(pair)} `);
   const connection = document.createElement('i'); connection.className = 'connection-dot';
   $('chart-pair-label').replaceChildren(chartPair, connection);
   $('price-unit').textContent = pair.quoteAsset;
-  $('trade-selected-pair').textContent = `${pairLabel(pair)} · ${equity ? 'Alpaca Paper piyasa emri' : 'Binance piyasa emri'}`;
-  $('price-chart').setAttribute('aria-label', `${pair.symbol} mum fiyat grafiği`);
+  $('trade-selected-pair').textContent = `${pairLabel(pair)} · ${equity ? t('Alpaca Paper piyasa emri') : t('Binance piyasa emri')}`;
+  $('price-chart').setAttribute('aria-label', t`${pair.symbol} mum fiyat grafiği`);
   setCoinIcon($('selected-coin-icon'), pair.baseAsset, pair.market);
   const amountAssetLabel = document.createElement('span');
-  amountAssetLabel.textContent = equity ? 'hisse' : (selectedSide === 'BUY' ? pair.quoteAsset : pair.baseAsset);
-  $('manual-trade-amount-label').replaceChildren(document.createTextNode(equity ? 'İşlem miktarı ' : (selectedSide === 'BUY' ? 'Harcanacak tutar ' : 'Satılacak miktar ')), amountAssetLabel);
+  amountAssetLabel.textContent = equity ? t('hisse') : (selectedSide === 'BUY' ? pair.quoteAsset : pair.baseAsset);
+  $('manual-trade-amount-label').replaceChildren(document.createTextNode(equity ? t('İşlem miktarı ') : (selectedSide === 'BUY' ? t('Harcanacak tutar ') : t('Satılacak miktar '))), amountAssetLabel);
   $('manual-trade-amount').placeholder = equity ? '1' : (selectedSide === 'BUY' ? '0.00' : '0.00000000');
   if (equity && selectedSide === 'SELL') fetchAlpacaPosition(pair.symbol);
   updateTradeEstimate();
@@ -233,26 +233,26 @@ function updateTradeEstimate() {
     // Plain cash, not Alpaca's margin-inflated buying power, and the cost spelled out per share.
     const cash = Number(alpacaAccount?.account?.cash || 0);
     const held = Number(alpacaPositions[pair.symbol] || 0);
-    $('available-balance').textContent = !alpacaAccount?.connected ? 'Alpaca Paper bağlantısı gerekli'
-      : selectedSide === 'BUY' ? `${money(cash)} USD` : `${money(held, 6)} hisse`;
-    $('estimated-label').textContent = selectedSide === 'BUY' ? 'Tahmini maliyet' : 'Tahmini gelir';
+    $('available-balance').textContent = !alpacaAccount?.connected ? t('Alpaca Paper bağlantısı gerekli')
+      : selectedSide === 'BUY' ? `${money(cash)} USD` : t`${money(held, 6)} hisse`;
+    $('estimated-label').textContent = selectedSide === 'BUY' ? t('Tahmini maliyet') : t('Tahmini gelir');
     if (!priced) { estimate.textContent = '— USD'; return; }
     const total = amount * selectedPrice;
     estimate.textContent = `${money(total)} USD`;
-    breakdown.textContent = `${money(amount, amount % 1 ? 4 : 0)} hisse × ${formatPrice(selectedPrice)} USD`;
+    breakdown.textContent = t`${money(amount, amount % 1 ? 4 : 0)} hisse × ${formatPrice(selectedPrice)} USD`;
     if (alpacaAccount?.connected && (selectedSide === 'BUY' ? total > cash : amount > held)) {
       estimate.classList.add('over-budget'); breakdown.classList.add('over-budget');
-      breakdown.textContent += selectedSide === 'BUY' ? ' · nakit bakiyeni aşıyor' : ' · elindeki hisseden fazla';
+      breakdown.textContent += selectedSide === 'BUY' ? t(' · nakit bakiyeni aşıyor') : t(' · elindeki hisseden fazla');
     }
     return;
   }
   const asset = selectedSide === 'BUY' ? pair.quoteAsset : pair.baseAsset;
   const balance = Number(dashboard?.assetBalances?.[asset]
     ?? (asset === 'USDT' ? dashboard?.usdtBalance : asset === 'BTC' ? dashboard?.btcBalance : 0) ?? 0);
-  $('available-balance').textContent = !dashboard ? '—' : !dashboard.hasApiKeys ? 'API bağlantısı gerekli'
-    : balanceKnown() ? `${money(balance, asset === 'USDT' ? 2 : 8)} ${asset}` : 'Alınamadı';
+  $('available-balance').textContent = !dashboard ? '—' : !dashboard.hasApiKeys ? t('API bağlantısı gerekli')
+    : balanceKnown() ? `${money(balance, asset === 'USDT' ? 2 : 8)} ${asset}` : t('Alınamadı');
   // Buying spends the quote asset for coins; selling spends coins for the quote asset. Show both sides.
-  $('estimated-label').textContent = selectedSide === 'BUY' ? 'Tahmini alınacak' : 'Tahmini gelir';
+  $('estimated-label').textContent = selectedSide === 'BUY' ? t('Tahmini alınacak') : t('Tahmini gelir');
   if (!priced) { estimate.textContent = `— ${selectedSide === 'BUY' ? pair.baseAsset : pair.quoteAsset}`; return; }
   estimate.textContent = selectedSide === 'BUY'
     ? `${money(amount / selectedPrice, 8)} ${pair.baseAsset}` : `${money(amount * selectedPrice, 2)} ${pair.quoteAsset}`;
@@ -261,16 +261,16 @@ function updateTradeEstimate() {
     : `${money(amount, 8)} ${pair.baseAsset} × ${formatPrice(selectedPrice)} ${pair.quoteAsset}`;
   if (dashboard?.hasApiKeys && balanceKnown() && amount > balance) {
     estimate.classList.add('over-budget'); breakdown.classList.add('over-budget');
-    breakdown.textContent += ' · bakiyeni aşıyor';
+    breakdown.textContent += t(' · bakiyeni aşıyor');
   }
 }
 function balanceKnown() { return dashboard?.totalBalanceUsdt != null; }
 function setEnvironment(environment) {
   if (isEquityMarket()) { setActiveExchange(selectedMarket); return; }
   const live = environment === 'LIVE';
-  $('environment-tag').textContent = live ? 'CANLI' : 'TESTNET';
+  $('environment-tag').textContent = live ? t('CANLI') : 'TESTNET';
   $('environment-tag').classList.toggle('live', live);
-  $('sidebar-environment').textContent = live ? 'Canlı hesap' : 'Testnet';
+  $('sidebar-environment').textContent = live ? t('Canlı hesap') : 'Testnet';
   setActiveExchange('BINANCE_SPOT');
 }
 function updatePrice(price) {
@@ -282,12 +282,12 @@ function updatePrice(price) {
   watchlistPricesByMarket[selectedMarket][selectedSymbol] = selectedPrice;
   const badge = document.querySelector(`.watch-price[data-symbol="${selectedSymbol}"]`);
   if (badge) badge.textContent = formatPrice(price);
-  $('price-source').textContent = isEquityMarket() ? 'Son fiyat · IEX' : 'Canlı fiyat';
-  $('price-updated').textContent = new Date(selectedPriceAt).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  $('price-source').textContent = isEquityMarket() ? t('Son fiyat · IEX') : t('Canlı fiyat');
+  $('price-updated').textContent = new Date(selectedPriceAt).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   updatePriceChange();
   updateTradeEstimate();
 }
-const rangeLabels = { 60: '1 saatlik', 180: '3 saatlik', 300: '5 saatlik' };
+const rangeLabels = { 60: t('1 saatlik'), 180: t('3 saatlik'), 300: t('5 saatlik') };
 // The pill shows the change over the range the chart is showing, measured from the first visible
 // candle's open, so it matches what the user sees instead of a single one-minute tick.
 function updatePriceChange() {
@@ -296,7 +296,7 @@ function updatePriceChange() {
   const current = Number(selectedPrice || visible.at(-1)?.close);
   const reference = Number(visible[0]?.open);
   const change = $('price-change');
-  change.title = `${rangeLabels[rangeMinutes] || 'Seçili aralıktaki'} değişim`;
+  change.title = t`${rangeLabels[rangeMinutes] || t('Seçili aralıktaki')} değişim`;
   if (!(current > 0) || !(reference > 0) || visible.length < 2) {
     change.textContent = '—'; change.classList.remove('down'); change.removeAttribute('aria-label'); return;
   }
@@ -325,7 +325,7 @@ function watchlistRow(item, compact = false) {
     : (compact || item.quoteAsset !== 'USDT' ? `${item.baseAsset} / ${item.quoteAsset}` : item.baseAsset);
   const caption = document.createElement('small');
   caption.textContent = isEquityMarket(item.market) ? (item.displayName || 'Alpaca Paper')
-    : (compact ? 'Binance Spot' : (item.quoteAsset === 'USDT' ? 'USDT paritesi' : `${assetDisplayName(item.baseAsset)} · ${item.quoteAsset} fiyatı`));
+    : (compact ? 'Binance Spot' : (item.quoteAsset === 'USDT' ? t('USDT paritesi') : t`${assetDisplayName(item.baseAsset)} · ${item.quoteAsset} fiyatı`));
   name.append(pair, caption);
   select.append(icon, name);
   if (!compact) {
@@ -338,8 +338,8 @@ function watchlistRow(item, compact = false) {
   row.append(select);
   const remove = document.createElement('button');
   remove.type = 'button'; remove.className = compact ? 'watchlist-remove' : 'watch-remove';
-  remove.setAttribute('aria-label', `${isEquityMarket(item.market) ? item.symbol : `${item.baseAsset} / ${item.quoteAsset}`} listesinden çıkar`);
-  remove.title = 'İzleme listesinden çıkar'; remove.textContent = '×';
+  remove.setAttribute('aria-label', t`${isEquityMarket(item.market) ? item.symbol : `${item.baseAsset} / ${item.quoteAsset}`} listesinden çıkar`);
+  remove.title = t('İzleme listesinden çıkar'); remove.textContent = '×';
   remove.addEventListener('click', event => { event.stopPropagation(); removeWatchlistSymbol(item.symbol, item.market); });
   row.append(remove);
   return row;
@@ -354,7 +354,7 @@ function renderRailLists() {
     const items = watchlistByMarket[market] || [];
     if (items.length) { list.replaceChildren(...items.map(item => watchlistRow(item))); return; }
     const empty = document.createElement('p'); empty.className = 'rail-empty';
-    empty.textContent = watchlistLoaded.has(market) ? 'Liste boş. + ile varlık ekle.' : 'Yükleniyor…';
+    empty.textContent = watchlistLoaded.has(market) ? t('Liste boş. + ile varlık ekle.') : t('Yükleniyor…');
     list.replaceChildren(empty);
   });
   document.querySelectorAll('[data-group-count]').forEach(count => {
@@ -368,7 +368,7 @@ function setRailGroupOpen(market, open) {
   const toggle = document.querySelector(`[data-group-toggle="${market}"]`);
   const name = isEquityMarket(market) ? 'Alpaca' : 'Binance';
   toggle.setAttribute('aria-expanded', String(open));
-  toggle.setAttribute('aria-label', `${name} listesini ${open ? 'daralt' : 'aç'}`);
+  toggle.setAttribute('aria-label', t`${name} listesini ${open ? t('daralt') : t('aç')}`);
   document.querySelector(`[data-market-list="${market}"]`).hidden = !open;
 }
 async function preloadWatchlist(market) {
@@ -411,7 +411,7 @@ async function loadWatchlist(market = selectedMarket) {
   try {
     const response = await fetch(`/api/user/watchlist?market=${encodeURIComponent(requestedMarket)}`, { headers: authHeaders() });
     const payload = await response.json().catch(() => []);
-    if (!response.ok) throw new Error(payload.message || payload.detail || 'İzleme listesi yüklenemedi.');
+    if (!response.ok) throw new Error(serverText(payload.message) || serverText(payload.detail) || t('İzleme listesi yüklenemedi.'));
     if (requestId !== watchlistRequestId || requestedMarket !== selectedMarket) return;
     watchlistByMarket[requestedMarket] = payload;
     watchlistLoaded.add(requestedMarket);
@@ -420,9 +420,9 @@ async function loadWatchlist(market = selectedMarket) {
     if (document.querySelector('.main-area')?.dataset.currentPage === 'bot') await loadBotInstances();
     const currentWatchlist = watchlistByMarket[requestedMarket] || [];
     if (!currentWatchlist.length && isEquityMarket()) {
-      candles = []; selectedPrice = 0; selectedPriceAt = 0; $('price').textContent = '—'; $('price-updated').textContent = 'Veri bekleniyor';
-      $('chart-empty').textContent = 'İzleme listene bir ABD hissesi ekle.';
-      $('market-status').textContent = 'Alpaca Paper · Hisse eklemek için + düğmesine bas.';
+      candles = []; selectedPrice = 0; selectedPriceAt = 0; $('price').textContent = '—'; $('price-updated').textContent = t('Veri bekleniyor');
+      $('chart-empty').textContent = t('İzleme listene bir ABD hissesi ekle.');
+      $('market-status').textContent = t('Alpaca Paper · Hisse eklemek için + düğmesine bas.');
       drawChart();
       await loadAlpacaAccount();
       return;
@@ -431,7 +431,7 @@ async function loadWatchlist(market = selectedMarket) {
     if (isEquityMarket()) await loadAlpacaAccount();
   } catch (error) {
     if (requestId !== watchlistRequestId || requestedMarket !== selectedMarket) return;
-    $('market-status').textContent = error.message || 'İzleme listesi yüklenemedi';
+    $('market-status').textContent = error.message || t('İzleme listesi yüklenemedi');
   }
 }
 async function fetchWatchlistPrices() {
@@ -484,10 +484,10 @@ async function selectMarket(symbol, market = selectedMarket) {
   persistSelectedSymbol(selectedMarket, selectedSymbol);
   renderWatchlist();
   candles = candlesBySymbol[candleCacheKey(symbol)] || [];
-  $('chart-empty').textContent = 'Mum verisi yükleniyor…';
+  $('chart-empty').textContent = t('Mum verisi yükleniyor…');
   drawChart();
   if (watchlistPricesByMarket[selectedMarket][symbol]) updatePrice(watchlistPricesByMarket[selectedMarket][symbol]);
-  else { selectedPrice = 0; selectedPriceAt = 0; $('price').textContent = '—'; $('price-updated').textContent = 'Veri bekleniyor'; updatePriceChange(); updateTradeEstimate(); }
+  else { selectedPrice = 0; selectedPriceAt = 0; $('price').textContent = '—'; $('price-updated').textContent = t('Veri bekleniyor'); updatePriceChange(); updateTradeEstimate(); }
   await Promise.all([fetchCandles(), fetchWatchlistPrices()]);
 }
 
@@ -496,11 +496,11 @@ async function loadAlpacaAccount() {
     const response = await fetch('/api/user/alpaca-paper', { headers: authHeaders() });
     alpacaAccount = await response.json();
     const connected = Boolean(alpacaAccount.connected && alpacaAccount.account);
-    $('sidebar-alpaca-status').textContent = connected ? 'Paper hesabı bağlı' : 'Profilinden bağla';
+    $('sidebar-alpaca-status').textContent = connected ? t('Paper hesabı bağlı') : t('Profilinden bağla');
     $('exchange-alpaca').classList.toggle('connected', connected);
-    if (!connected) $('market-status').textContent = alpacaAccount.error || 'Profilinden Alpaca Paper API’ni bağla.';
+    if (!connected) $('market-status').textContent = serverText(alpacaAccount.error) || t('Profilinden Alpaca Paper API’ni bağla.');
     updateTradeEstimate();
-  } catch { $('sidebar-alpaca-status').textContent = 'Bağlantı kontrol edilemedi'; }
+  } catch { $('sidebar-alpaca-status').textContent = t('Bağlantı kontrol edilemedi'); }
 }
 
 async function fetchAlpacaPosition(symbol) {
@@ -529,13 +529,13 @@ function createRsiGauge(bot) {
   const current = bot.currentRsi === null || bot.currentRsi === undefined ? null : clamp(bot.currentRsi);
   const gauge = document.createElement('div'); gauge.className = 'rsi-gauge';
   const head = document.createElement('div'); head.className = 'rsi-gauge-head';
-  const label = document.createElement('span'); label.textContent = 'Son RSI';
+  const label = document.createElement('span'); label.textContent = t('Son RSI');
   const value = document.createElement('b'); value.className = 'num'; value.textContent = current === null ? '—' : current.toFixed(1);
   head.append(label, value);
   const track = document.createElement('div'); track.className = 'rsi-track'; track.setAttribute('role', 'img');
   track.setAttribute('aria-label', current === null
-    ? `RSI henüz hesaplanmadı. Alış ${oversold} altında, satış ${overbought} üstünde.`
-    : `RSI ${current.toFixed(1)}. Alış ${oversold} altında, satış ${overbought} üstünde.`);
+    ? t`RSI henüz hesaplanmadı. Alış ${oversold} altında, satış ${overbought} üstünde.`
+    : t`RSI ${current.toFixed(1)}. Alış ${oversold} altında, satış ${overbought} üstünde.`);
   const buyZone = document.createElement('span'); buyZone.className = 'rsi-zone buy'; buyZone.style.width = `${oversold}%`;
   const sellZone = document.createElement('span'); sellZone.className = 'rsi-zone sell'; sellZone.style.width = `${100 - overbought}%`;
   const entryMark = document.createElement('span'); entryMark.className = 'rsi-mark'; entryMark.style.left = `${entry}%`;
@@ -557,28 +557,28 @@ function createBotCard(bot) {
   const winding = bot.status === 'RUNNING' && bot.entriesBlocked;
   const state = document.createElement('span');
   state.className = `bot-instance-state${winding ? ' winding' : bot.status === 'RUNNING' ? ' running' : ''}`;
-  state.textContent = winding ? 'Yeniden başlatıldı — yalnızca açık pozisyonu yönetiyor'
-    : bot.status === 'RUNNING' ? 'Çalışıyor' : 'Durduruldu';
+  state.textContent = winding ? t('Yeniden başlatıldı — yalnızca açık pozisyonu yönetiyor')
+    : bot.status === 'RUNNING' ? t('Çalışıyor') : t('Durduruldu');
   header.append(identity, state);
 
   const details = document.createElement('div'); details.className = 'bot-instance-details';
   const rsi = createRsiGauge(bot);
   const rule = document.createElement('span'); rule.textContent = bot.mode === 'CUSTOM'
-    ? `Alış: ${bot.rsiOversold} altı → ${bot.rsiEntry} üstü · Satış: ${bot.rsiOverbought} · Risk: %${bot.riskPercent}`
-    : `Otomatik · RSI 30 / 35 / 70 · Risk: %${bot.riskPercent}`;
+    ? t`Alış: ${bot.rsiOversold} altı → ${bot.rsiEntry} üstü · Satış: ${bot.rsiOverbought} · Risk: %${bot.riskPercent}`
+    : t`Otomatik · RSI 30 / 35 / 70 · Risk: %${bot.riskPercent}`;
   details.append(rsi, rule);
 
   const actions = document.createElement('div'); actions.className = 'bot-instance-actions';
   const toggle = document.createElement('button'); toggle.type = 'button';
   toggle.className = bot.status === 'RUNNING' ? 'button button-quiet' : 'button button-subtle';
-  toggle.textContent = bot.status === 'RUNNING' ? 'Botu durdur' : 'Botu başlat';
+  toggle.textContent = bot.status === 'RUNNING' ? t('Botu durdur') : t('Botu başlat');
   toggle.addEventListener('click', async () => {
     const start = bot.status !== 'RUNNING';
     const live = start && bot.market === 'BINANCE_SPOT' && dashboard?.binanceEnvironment === 'LIVE';
     const prompt = bot.market === 'US_STOCKS'
-      ? `Alpaca Paper hesabında ${bot.symbol} için RSI botu ${start ? 'başlatılacak' : 'durdurulacak'}. Emirler sanal hesaba gider. Devam edilsin mi?`
-      : live ? `Canlı Binance ${bot.symbol} botu gerçek emirler gönderebilir. Başlatılsın mı?`
-        : `Binance Testnet ${bot.symbol} RSI botu ${start ? 'başlatılsın' : 'durdurulsun'} mu?`;
+      ? t`Alpaca Paper hesabında ${bot.symbol} için RSI botu ${start ? t('başlatılacak') : t('durdurulacak')}. Emirler sanal hesaba gider. Devam edilsin mi?`
+      : live ? t`Canlı Binance ${bot.symbol} botu gerçek emirler gönderebilir. Başlatılsın mı?`
+        : t`Binance Testnet ${bot.symbol} RSI botu ${start ? t('başlatılsın') : t('durdurulsun')} mu?`;
     if (!window.confirm(prompt)) return;
     toggle.disabled = true;
     try {
@@ -586,7 +586,7 @@ function createBotCard(bot) {
         { method: 'POST', headers: authHeaders(true), body: JSON.stringify({ confirmLiveTrading: live }) });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error(result.message || result.detail || 'Bot durumu güncellenemedi.');
+        throw new Error(serverText(result.message) || serverText(result.detail) || t('Bot durumu güncellenemedi.'));
       }
       await loadBotInstances();
     } catch (error) { message.textContent = error.message; message.classList.add('error'); }
@@ -596,7 +596,7 @@ function createBotCard(bot) {
 
   if (winding) {
     const renew = document.createElement('button'); renew.type = 'button'; renew.className = 'button button-subtle';
-    renew.textContent = 'Devam et';
+    renew.textContent = t('Devam et');
     renew.addEventListener('click', async () => {
       renew.disabled = true;
       try {
@@ -604,7 +604,7 @@ function createBotCard(bot) {
           { method: 'POST', headers: authHeaders() });
         const result = await response.json().catch(() => ({}));
         if (!response.ok) {
-          throw new Error(result.message || 'Bot yenilenemedi.');
+          throw new Error(serverText(result.message) || t('Bot yenilenemedi.'));
         }
         await loadBotInstances();
       } catch (error) { message.textContent = error.message; message.classList.add('error'); }
@@ -614,32 +614,32 @@ function createBotCard(bot) {
   }
 
   const settings = document.createElement('details'); settings.className = 'bot-instance-settings';
-  const summary = document.createElement('summary'); summary.textContent = 'Bu botun RSI ayarları';
+  const summary = document.createElement('summary'); summary.textContent = t('Bu botun RSI ayarları');
   settings.append(summary);
   const form = document.createElement('form'); form.className = 'bot-settings-form';
   const mode = document.createElement('select');
-  [['AUTO', 'Otomatik · önerilen'], ['CUSTOM', 'Manuel ayarlar']].forEach(([value, label]) => mode.add(new Option(label, value)));
+  [['AUTO', t('Otomatik · önerilen')], ['CUSTOM', t('Manuel ayarlar')]].forEach(([value, label]) => mode.add(new Option(label, value)));
   mode.value = bot.mode;
-  form.append(botField('Ayar modu', mode));
+  form.append(botField(t('Ayar modu'), mode));
   const custom = document.createElement('div'); custom.className = 'bot-custom-settings';
   const oversold = document.createElement('input'); oversold.type = 'number'; oversold.min = '1'; oversold.max = '49'; oversold.step = '0.5'; oversold.value = bot.rsiOversold;
   const entry = document.createElement('input'); entry.type = 'number'; entry.min = '2'; entry.max = '98'; entry.step = '0.5'; entry.value = bot.rsiEntry;
   const overbought = document.createElement('input'); overbought.type = 'number'; overbought.min = '3'; overbought.max = '99'; overbought.step = '0.5'; overbought.value = bot.rsiOverbought;
   const risk = document.createElement('input'); risk.type = 'number'; risk.min = '0.1'; risk.max = '5'; risk.step = '0.1'; risk.value = bot.riskPercent;
-  custom.append(botField('Aşırı satım RSI', oversold), botField('Alış tetik RSI', entry), botField('Satış RSI', overbought), botField('İşlem başına risk %', risk));
+  custom.append(botField(t('Aşırı satım RSI'), oversold), botField(t('Alış tetik RSI'), entry), botField(t('Satış RSI'), overbought), botField(t('İşlem başına risk %'), risk));
   const options = document.createElement('div'); options.className = 'bot-settings-options';
   const emaLabel = document.createElement('label'); emaLabel.className = 'bot-ema-toggle';
   const ema = document.createElement('input'); ema.type = 'checkbox'; ema.checked = bot.ema50Enabled;
-  const emaText = document.createElement('span'); emaText.textContent = 'EMA50 filtresi'; emaLabel.append(ema, emaText);
+  const emaText = document.createElement('span'); emaText.textContent = t('EMA50 filtresi'); emaLabel.append(ema, emaText);
   const confirmation = document.createElement('select');
-  for (let count = 1; count <= 5; count++) confirmation.add(new Option(`${count} mum`, String(count)));
+  for (let count = 1; count <= 5; count++) confirmation.add(new Option(t`${count} mum`, String(count)));
   confirmation.value = String(bot.confirmationCount);
-  options.append(emaLabel, botField('Alış teyidi', confirmation));
+  options.append(emaLabel, botField(t('Alış teyidi'), confirmation));
   custom.append(options);
   form.append(custom);
   const footer = document.createElement('div'); footer.className = 'bot-settings-footer';
   const saveMessage = document.createElement('span'); saveMessage.setAttribute('role', 'status');
-  const save = document.createElement('button'); save.type = 'submit'; save.className = 'button button-subtle'; save.textContent = 'Ayarları kaydet';
+  const save = document.createElement('button'); save.type = 'submit'; save.className = 'button button-subtle'; save.textContent = t('Ayarları kaydet');
   footer.append(saveMessage, save); form.append(footer); settings.append(form);
   const syncMode = () => {
     const isCustom = mode.value === 'CUSTOM'; custom.hidden = !isCustom;
@@ -651,20 +651,20 @@ function createBotCard(bot) {
     event.preventDefault();
     const body = { mode: mode.value, rsiOversold: Number(oversold.value), rsiEntry: Number(entry.value),
       rsiOverbought: Number(overbought.value), ema50Enabled: ema.checked, confirmationCount: Number(confirmation.value), riskPercent: Number(risk.value) };
-    save.disabled = true; saveMessage.textContent = 'Kaydediliyor…';
+    save.disabled = true; saveMessage.textContent = t('Kaydediliyor…');
     try {
       const response = await fetch(`/api/bot/instances/${encodeURIComponent(bot.market)}/${encodeURIComponent(bot.symbol)}/settings`,
         { method: 'PUT', headers: authHeaders(true), body: JSON.stringify(body) });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.message || result.detail || 'Ayarlar kaydedilemedi.');
-      saveMessage.textContent = 'Bu botun ayarları kaydedildi.';
+      if (!response.ok) throw new Error(serverText(result.message) || serverText(result.detail) || t('Ayarlar kaydedilemedi.'));
+      saveMessage.textContent = t('Bu botun ayarları kaydedildi.');
       await loadBotInstances();
     } catch (error) { saveMessage.textContent = error.message; saveMessage.classList.add('error'); }
     finally { save.disabled = bot.status === 'RUNNING'; }
   });
 
   const message = document.createElement('p'); message.className = 'bot-instance-error';
-  message.textContent = bot.error || '';
+  message.textContent = serverText(bot.error) || '';
   card.append(header, details, actions, settings, message);
   return card;
 }
@@ -677,7 +677,7 @@ async function loadBotInstances() {
   const responses = await Promise.allSettled(BOT_MARKETS.map(market => fetch(`/api/bot/instances?market=${encodeURIComponent(market)}`, { headers: authHeaders() })
     .then(async response => {
       const bots = await response.json().catch(() => []);
-      if (!response.ok) throw new Error(bots.message || 'Bot listesi yüklenemedi.');
+      if (!response.ok) throw new Error(serverText(bots.message) || t('Bot listesi yüklenemedi.'));
       return bots;
     })));
   if (requestId !== botListRequestId || responses.some(result => result.status === 'fulfilled' && result.value === null)) return;
@@ -689,12 +689,12 @@ async function loadBotInstances() {
     const result = responses[index];
     if (result.status === 'rejected') {
       const state = document.createElement('p'); state.className = 'bot-instances-state error';
-      state.textContent = result.reason?.message || 'Bot listesi yüklenemedi.';
+      state.textContent = result.reason?.message || t('Bot listesi yüklenemedi.');
       return [title, state];
     }
     if (!result.value.length) {
       const empty = document.createElement('p'); empty.className = 'bot-instances-state';
-      empty.textContent = 'Bu borsanın izleme listesinde sembol yok. Piyasa sayfasındaki + düğmesiyle sembol ekleyebilirsin.';
+      empty.textContent = t('Bu borsanın izleme listesinde sembol yok. Piyasa sayfasındaki + düğmesiyle sembol ekleyebilirsin.');
       return [title, empty];
     }
     return [title, ...result.value.map(createBotCard)];
@@ -707,8 +707,8 @@ function updateBotBulkButtons() {
   const running = loadedBots.filter(bot => bot.status === 'RUNNING').length;
   $('bots-start-all').disabled = botBulkRunning || stopped === 0;
   $('bots-stop-all').disabled = botBulkRunning || running === 0;
-  $('bots-start-all').textContent = stopped ? `Tümünü başlat (${stopped})` : 'Tümünü başlat';
-  $('bots-stop-all').textContent = running ? `Tümünü durdur (${running})` : 'Tümünü durdur';
+  $('bots-start-all').textContent = stopped ? t`Tümünü başlat (${stopped})` : t('Tümünü başlat');
+  $('bots-stop-all').textContent = running ? t`Tümünü durdur (${running})` : t('Tümünü durdur');
 }
 // Starts or stops every bot one by one through the same per-bot endpoints, so LIVE
 // confirmation and open-order checks still apply to each bot.
@@ -719,11 +719,11 @@ async function runBotsInBulk(start) {
   const live = start && dashboard?.binanceEnvironment === 'LIVE' && targets.some(bot => bot.market === 'BINANCE_SPOT');
   const names = targets.map(bot => bot.symbol).join(', ');
   const prompt = start
-    ? `${targets.length} bot başlatılacak: ${names}.${live ? '\nCANLI Binance botları gerçek emir gönderebilir.' : ''}\nDevam edilsin mi?`
-    : `${targets.length} bot durdurulacak: ${names}.\nAçık pozisyonu olan botlar durdurulmaz. Devam edilsin mi?`;
+    ? t`${targets.length} bot başlatılacak: ${names}.${live ? t('\nCANLI Binance botları gerçek emir gönderebilir.') : ''}\nDevam edilsin mi?`
+    : t`${targets.length} bot durdurulacak: ${names}.\nAçık pozisyonu olan botlar durdurulmaz. Devam edilsin mi?`;
   if (!window.confirm(prompt)) return;
   const status = $('bot-bulk-message');
-  status.classList.remove('error'); status.textContent = start ? 'Botlar başlatılıyor…' : 'Botlar durduruluyor…';
+  status.classList.remove('error'); status.textContent = start ? t('Botlar başlatılıyor…') : t('Botlar durduruluyor…');
   botBulkRunning = true; updateBotBulkButtons();
   let done = 0; const failures = [];
   try {
@@ -733,11 +733,11 @@ async function runBotsInBulk(start) {
         .catch(() => null);
       const result = response ? await response.json().catch(() => ({})) : {};
       if (response?.ok) { done++; continue; }
-      const reason = response ? (result.message || result.detail || `HTTP ${response.status}`) : 'Sunucuya ulaşılamadı';
+      const reason = response ? (serverText(result.message) || serverText(result.detail) || `HTTP ${response.status}`) : t('Sunucuya ulaşılamadı');
       failures.push(`${bot.symbol}: ${reason}`);
     }
-    const verb = start ? 'başlatıldı' : 'durduruldu';
-    status.textContent = failures.length ? `${done} bot ${verb}. Yapılamayanlar — ${failures.join(' · ')}` : `${done} bot ${verb}.`;
+    const verb = start ? t('başlatıldı') : t('durduruldu');
+    status.textContent = failures.length ? t`${done} bot ${verb}. Yapılamayanlar — ${failures.join(' · ')}` : t`${done} bot ${verb}.`;
     status.classList.toggle('error', failures.length > 0);
   } finally {
     botBulkRunning = false;
@@ -765,9 +765,9 @@ let botLimitsChange = 0;
 function renderBotLimits(view) {
   botEntriesPaused = view.entriesPaused;
   $('bot-limits-state').textContent = botEntriesPaused
-    ? 'Acil durdurma açık. Açık pozisyonlar stop ve hedefle yönetilmeye devam ediyor.' : 'Yeni alımlar açık';
+    ? t('Acil durdurma açık. Açık pozisyonlar stop ve hedefle yönetilmeye devam ediyor.') : t('Yeni alımlar açık');
   $('bot-limits-state').classList.toggle('paused', botEntriesPaused);
-  $('bot-pause').textContent = botEntriesPaused ? 'Alımları yeniden aç' : 'Acil durdur';
+  $('bot-pause').textContent = botEntriesPaused ? t('Alımları yeniden aç') : t('Acil durdur');
   $('bot-pause').classList.toggle('button-danger', !botEntriesPaused);
   if (!botLimitsEdited) {
     $('limit-daily-loss').value = view.dailyLossPercent ?? '';
@@ -778,10 +778,10 @@ function renderBotLimits(view) {
   $('bot-limits-fields').disabled = false;
   $('bot-limits-markets').replaceChildren(...view.markets.map(status => {
     const item = document.createElement('li');
-    const loss = status.lossPercent === null ? '—' : `%${money(status.lossPercent)}`;
-    item.textContent = `${isEquityMarket(status.market) ? 'Hisse' : 'Binance'} · bugün ${status.entriesToday} alım · zarar ${loss}`;
+    const loss = status.lossPercent === null ? '—' : t`%${money(status.lossPercent)}`;
+    item.textContent = t`${isEquityMarket(status.market) ? t('Hisse') : 'Binance'} · bugün ${status.entriesToday} alım · zarar ${loss}`;
     if (status.blockReason && !view.entriesPaused) {
-      const reason = document.createElement('span'); reason.className = 'blocked'; reason.textContent = ` · ${status.blockReason}`;
+      const reason = document.createElement('span'); reason.className = 'blocked'; reason.textContent = ` · ${serverText(status.blockReason)}`;
       item.append(reason);
     }
     return item;
@@ -790,9 +790,9 @@ function renderBotLimits(view) {
 async function requestBotLimits(path = '', method = 'GET', body) {
   const response = await fetch(`/api/bot/limits${path}`, { method, headers: authHeaders(body !== undefined),
     body: body === undefined ? undefined : JSON.stringify(body) }).catch(() => null);
-  if (!response) throw new Error('Sunucuya ulaşılamadı.');
+  if (!response) throw new Error(t('Sunucuya ulaşılamadı.'));
   const result = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(result.message || result.detail || 'İşlem yapılamadı.');
+  if (!response.ok) throw new Error(serverText(result.message) || serverText(result.detail) || t('İşlem yapılamadı.'));
   return result;
 }
 function showBotLimitsMessage(text, error = false) {
@@ -805,7 +805,7 @@ async function loadBotLimits() {
     // A pause or save that happened meanwhile already drew a newer state.
     if (view && change === botLimitsChange) renderBotLimits(view);
   } catch (error) {
-    if ($('bot-limits-fields').disabled) $('bot-limits-state').textContent = `Limitler yüklenemedi: ${error.message}`;
+    if ($('bot-limits-fields').disabled) $('bot-limits-state').textContent = t`Limitler yüklenemedi: ${error.message}`;
   }
 }
 $('bot-limits-form').addEventListener('input', () => { botLimitsEdited = true; });
@@ -813,28 +813,28 @@ $('bot-limits-form').addEventListener('submit', async event => {
   event.preventDefault();
   const value = id => $(id).value === '' ? null : Number($(id).value);
   const body = { dailyLossPercent: value('limit-daily-loss'), dailyMaxEntries: value('limit-daily-entries'), maxPositionPercent: value('limit-position') };
-  $('bot-limits-fields').disabled = true; showBotLimitsMessage('Kaydediliyor…');
+  $('bot-limits-fields').disabled = true; showBotLimitsMessage(t('Kaydediliyor…'));
   botLimitsChange++;
   try {
     const view = await requestBotLimits('', 'PUT', body);
     if (!view) return;
-    botLimitsEdited = false; renderBotLimits(view); showBotLimitsMessage('Limitler kaydedildi.');
+    botLimitsEdited = false; renderBotLimits(view); showBotLimitsMessage(t('Limitler kaydedildi.'));
   } catch (error) { showBotLimitsMessage(error.message, true); }
   finally { $('bot-limits-fields').disabled = false; }
 });
 $('bot-pause').addEventListener('click', async () => {
   const resume = botEntriesPaused;
-  if (resume && !window.confirm('Botlar yeniden alım yapabilecek. Devam edilsin mi?')) return;
+  if (resume && !window.confirm(t('Botlar yeniden alım yapabilecek. Devam edilsin mi?'))) return;
   $('bot-pause').disabled = true;
   botLimitsChange++;
   try {
     const view = await requestBotLimits(resume ? '/resume' : '/pause', 'POST');
-    if (view) { renderBotLimits(view); showBotLimitsMessage(resume ? 'Yeni alımlar açıldı.' : 'Yeni alımlar durduruldu.'); }
-  } catch (error) { showBotLimitsMessage(`${resume ? 'Alımlar açılamadı' : 'Acil durdurma yapılamadı'}: ${error.message}`, true); }
+    if (view) { renderBotLimits(view); showBotLimitsMessage(resume ? t('Yeni alımlar açıldı.') : t('Yeni alımlar durduruldu.')); }
+  } catch (error) { showBotLimitsMessage(`${resume ? t('Alımlar açılamadı') : t('Acil durdurma yapılamadı')}: ${error.message}`, true); }
   finally { $('bot-pause').disabled = false; }
 });
 
-const pageLabels = { market: 'Spot işlem', portfolio: 'Portföy', bot: 'RSI botu', orders: 'İşlem geçmişi' };
+const pageLabels = { market: t('Spot işlem'), portfolio: t('Portföy'), bot: t('RSI botu'), orders: t('İşlem geçmişi') };
 function navigateToPage(page) {
   if (!pageLabels[page]) return;
   document.querySelectorAll('[data-app-page]').forEach(region => region.classList.toggle('hidden', region.dataset.appPage !== page));
@@ -854,8 +854,8 @@ function navigateToPage(page) {
 }
 function renderCommandResults(query = '') {
   const results = $('command-results');
-  const normalized = query.trim().toLocaleLowerCase('tr-TR');
-  const filtered = commandItems.filter(item => `${item.label} ${item.hint}`.toLocaleLowerCase('tr-TR').includes(normalized));
+  const normalized = query.trim().toLocaleLowerCase(locale);
+  const filtered = commandItems.filter(item => `${item.label} ${item.hint}`.toLocaleLowerCase(locale).includes(normalized));
   commandSelection = Math.min(commandSelection, Math.max(filtered.length - 1, 0));
   results.replaceChildren(...filtered.map((item, index) => {
     const button = document.createElement('button');
@@ -870,7 +870,7 @@ function renderCommandResults(query = '') {
     return button;
   }));
   if (!filtered.length) {
-    const empty = document.createElement('p'); empty.className = 'command-empty'; empty.textContent = 'Komut bulunamadı.'; results.replaceChildren(empty);
+    const empty = document.createElement('p'); empty.className = 'command-empty'; empty.textContent = t('Komut bulunamadı.'); results.replaceChildren(empty);
   }
 }
 function updateCommandSelection() {
@@ -912,9 +912,9 @@ function refreshSymbolSearchButtons() {
   document.querySelectorAll('#symbol-search-results [data-search-symbol]').forEach(button => {
     const list = watchlistByMarket[button.dataset.searchMarket] || [];
     const exists = list.some(current => current.symbol === button.dataset.searchSymbol);
-    button.textContent = 'Ekle';
+    button.textContent = t('Ekle');
     button.disabled = exists || list.length >= 20;
-    button.title = exists ? 'Zaten izleme listende' : (list.length >= 20 ? 'Liste dolu (20/20)' : '');
+    button.title = exists ? t('Zaten izleme listende') : (list.length >= 20 ? t('Liste dolu (20/20)') : '');
     button.closest('.symbol-search-result')?.classList.toggle('in-list', exists);
   });
 }
@@ -922,7 +922,7 @@ function renderDialogWatchlist() {
   const items = watchlistByMarket[watchlistDialogMarket] || [];
   $('watchlist-modal-current').replaceChildren(...items.map(item => watchlistRow(item, true)));
   $('watchlist-message').textContent = watchlistLoaded.has(watchlistDialogMarket)
-    ? `${items.length}/20 ${isEquityMarket(watchlistDialogMarket) ? 'hisse' : 'parite'} izleniyor.` : '';
+    ? t`${items.length}/20 ${isEquityMarket(watchlistDialogMarket) ? t('hisse') : t('parite')} izleniyor.` : '';
   refreshSymbolSearchButtons();
 }
 function openWatchlistModal() {
@@ -938,10 +938,10 @@ function setWatchlistDialogMarket(market) {
   document.querySelectorAll('[data-watchlist-market]').forEach(button => button.classList.toggle('active', button.dataset.watchlistMarket === market));
   const equity = isEquityMarket(market);
   $('watchlist-modal-description').textContent = equity
-    ? 'Alpaca Paper hesabında işlem gören ABD hisselerini ara ve listene ekle.'
-    : 'Binance Spot’ta işlem gören coinleri ve pariteleri ara.';
-  $('symbol-search-label').textContent = equity ? 'Şirket adı veya sembol ara' : 'Coin veya parite ara';
-  $('symbol-search').placeholder = equity ? 'Örn. Apple veya AAPL' : 'Örn. ETH, ETHBTC veya EUR';
+    ? t('Alpaca Paper hesabında işlem gören ABD hisselerini ara ve listene ekle.')
+    : t('Binance Spot’ta işlem gören coinleri ve pariteleri ara.');
+  $('symbol-search-label').textContent = equity ? t('Şirket adı veya sembol ara') : t('Coin veya parite ara');
+  $('symbol-search').placeholder = equity ? t('Örn. Apple veya AAPL') : t('Örn. ETH, ETHBTC veya EUR');
   $('symbol-search').value = '';
   $('symbol-search-results').replaceChildren();
   searchMarketSymbols('');
@@ -954,8 +954,8 @@ async function fetchSymbolMatches(market, query) {
   const response = await fetch(`${endpoint}?q=${encodeURIComponent(query)}&limit=30`, { headers: authHeaders() });
   const payload = await response.json().catch(() => null);
   if (!response.ok || !Array.isArray(payload)) {
-    throw new Error(payload?.message || payload?.detail || payload?.title
-      || (isEquityMarket(market) ? 'Alpaca hisse verileri alınamadı.' : 'Binance pariteleri alınamadı.'));
+    throw new Error(serverText(payload?.message) || serverText(payload?.detail) || payload?.title
+      || (isEquityMarket(market) ? t('Alpaca hisse verileri alınamadı.') : t('Binance pariteleri alınamadı.')));
   }
   return payload.filter(item => item && item.symbol);
 }
@@ -981,12 +981,12 @@ async function searchMarketSymbols(query) {
   const market = watchlistDialogMarket;
   const normalizedQuery = query.trim().toLocaleUpperCase('en-US');
   if (!normalizedQuery) {
-    results.replaceChildren(symbolSearchHint(isEquityMarket(market) ? 'ABD şirketinin adını veya sembolünü yaz.' : 'Eklemek istediğin coin adını veya sembolünü yaz.'));
+    results.replaceChildren(symbolSearchHint(isEquityMarket(market) ? t('ABD şirketinin adını veya sembolünü yaz.') : t('Eklemek istediğin coin adını veya sembolünü yaz.')));
     return;
   }
   // A response is used only if it still answers the latest search on the same tab.
   const stale = () => requestId !== symbolSearchRequest || market !== watchlistDialogMarket;
-  results.replaceChildren(symbolSearchHint('Aranıyor…'));
+  results.replaceChildren(symbolSearchHint(t('Aranıyor…')));
   try {
     const matches = await fetchSymbolMatches(market, normalizedQuery);
     if (matches === null || stale()) return;
@@ -995,17 +995,17 @@ async function searchMarketSymbols(query) {
       refreshSymbolSearchButtons();
       return;
     }
-    if (isEquityMarket(market)) { results.replaceChildren(symbolSearchHint('İşlem gören ABD hissesi bulunamadı.')); return; }
+    if (isEquityMarket(market)) { results.replaceChildren(symbolSearchHint(t('İşlem gören ABD hissesi bulunamadı.'))); return; }
     // No coin matched: company names such as "apple" live in the stock catalog, so look there too.
     let stocks = [];
     try { stocks = await fetchSymbolMatches('US_STOCKS', normalizedQuery) || []; } catch { stocks = []; }
     if (stale()) return;
-    if (!stocks.length) { results.replaceChildren(symbolSearchHint('Eşleşen coin, parite ya da hisse bulunamadı.')); return; }
-    results.replaceChildren(symbolSearchHint('Binance’te eşleşme yok. Alpaca hisseleri:'), ...stocks.map(item => symbolSearchRow(item, 'US_STOCKS')));
+    if (!stocks.length) { results.replaceChildren(symbolSearchHint(t('Eşleşen coin, parite ya da hisse bulunamadı.'))); return; }
+    results.replaceChildren(symbolSearchHint(t('Binance’te eşleşme yok. Alpaca hisseleri:')), ...stocks.map(item => symbolSearchRow(item, 'US_STOCKS')));
     refreshSymbolSearchButtons();
   } catch (error) {
     if (stale()) return;
-    results.replaceChildren(symbolSearchHint(error.message || 'Arama tamamlanamadı.'));
+    results.replaceChildren(symbolSearchHint(error.message || t('Arama tamamlanamadı.')));
   }
 }
 async function addWatchlistSymbol(symbol, market = watchlistDialogMarket) {
@@ -1014,7 +1014,7 @@ async function addWatchlistSymbol(symbol, market = watchlistDialogMarket) {
       method: 'POST', headers: authHeaders(true), body: JSON.stringify({ symbol, market })
     });
     const payload = await response.json().catch(() => []);
-    if (!response.ok) throw new Error(payload.message || payload.detail || 'Parite eklenemedi.');
+    if (!response.ok) throw new Error(serverText(payload.message) || serverText(payload.detail) || t('Parite eklenemedi.'));
     if (market !== selectedMarket) {
       setActiveExchange(market);
       selectedSymbol = symbol;
@@ -1024,7 +1024,7 @@ async function addWatchlistSymbol(symbol, market = watchlistDialogMarket) {
       watchlistLoaded.add(market);
       setRailGroupOpen(market, true);
       renderWatchlist();
-      $('watchlist-message').textContent = `${symbol} izleme listene eklendi.`;
+      $('watchlist-message').textContent = t`${symbol} izleme listene eklendi.`;
       await Promise.all([fetchCandles(), fetchWatchlistPrices()]);
       if (document.querySelector('.main-area')?.dataset.currentPage === 'bot') await loadBotInstances();
       return;
@@ -1033,14 +1033,14 @@ async function addWatchlistSymbol(symbol, market = watchlistDialogMarket) {
     selectedSymbol = symbol;
     if (dashboard) renderPortfolio(dashboard);
     persistSelectedSymbol(market, symbol);
-    renderWatchlist(); $('watchlist-message').textContent = `${symbol} izleme listene eklendi.`;
+    renderWatchlist(); $('watchlist-message').textContent = t`${symbol} izleme listene eklendi.`;
     candles = candlesBySymbol[candleCacheKey(symbol)] || [];
-    $('chart-empty').textContent = 'Mum verisi yükleniyor…';
+    $('chart-empty').textContent = t('Mum verisi yükleniyor…');
     drawChart();
     searchMarketSymbols($('symbol-search').value.trim());
     await Promise.all([fetchCandles(), fetchWatchlistPrices()]);
     if (document.querySelector('.main-area')?.dataset.currentPage === 'bot') await loadBotInstances();
-  } catch (error) { $('watchlist-message').textContent = error.message || 'Parite eklenemedi.'; }
+  } catch (error) { $('watchlist-message').textContent = error.message || t('Parite eklenemedi.'); }
 }
 async function removeWatchlistSymbol(symbol, market = selectedMarket) {
   const appliesToCurrentMarket = market === selectedMarket;
@@ -1055,7 +1055,7 @@ async function removeWatchlistSymbol(symbol, market = selectedMarket) {
   try {
     const response = await fetch(`/api/user/watchlist/${encodeURIComponent(symbol)}?market=${encodeURIComponent(market)}`, { method: 'DELETE', headers: authHeaders() });
     const payload = await response.json().catch(() => []);
-    if (!response.ok) throw new Error(payload.message || payload.detail || 'Parite kaldırılamadı.');
+    if (!response.ok) throw new Error(serverText(payload.message) || serverText(payload.detail) || t('Parite kaldırılamadı.'));
     if (market !== selectedMarket && Array.isArray(payload)) { watchlistByMarket[market] = payload; renderRailLists(); renderDialogWatchlist(); }
     if (market === selectedMarket) {
       if (Array.isArray(payload)) watchlistByMarket[market] = payload;
@@ -1066,19 +1066,19 @@ async function removeWatchlistSymbol(symbol, market = selectedMarket) {
       renderWatchlist();
       delete watchlistPricesByMarket[market][symbol]; delete candlesBySymbol[candleCacheKey(symbol, market)];
       candles = selectedSymbol ? (candlesBySymbol[candleCacheKey(selectedSymbol)] || []) : [];
-      $('chart-empty').textContent = selectedSymbol ? 'Mum verisi yükleniyor…' : 'İzleme listene bir varlık ekle.';
+      $('chart-empty').textContent = selectedSymbol ? t('Mum verisi yükleniyor…') : t('İzleme listene bir varlık ekle.');
       drawChart();
       await Promise.all([fetchCandles(), fetchWatchlistPrices()]);
       if (document.querySelector('.main-area')?.dataset.currentPage === 'bot') await loadBotInstances();
     }
-    $('watchlist-message').textContent = `${symbol} izleme listesinden çıkarıldı.`;
-    showToast(`${symbol} izleme listesinden çıkarıldı.`, 'Geri al', async () => {
+    $('watchlist-message').textContent = t`${symbol} izleme listesinden çıkarıldı.`;
+    showToast(t`${symbol} izleme listesinden çıkarıldı.`, t('Geri al'), async () => {
       try {
         const undoResponse = await fetch('/api/user/watchlist', {
           method: 'POST', headers: authHeaders(true), body: JSON.stringify({ symbol, market })
         });
         const restored = await undoResponse.json().catch(() => []);
-        if (!undoResponse.ok) throw new Error('Varlık yeniden eklenemedi.');
+        if (!undoResponse.ok) throw new Error(t('Varlık yeniden eklenemedi.'));
         if (market === selectedMarket) {
           watchlistByMarket[market] = restored; selectedSymbol = symbol;
           persistSelectedSymbol(market, symbol);
@@ -1089,8 +1089,8 @@ async function removeWatchlistSymbol(symbol, market = selectedMarket) {
           watchlistByMarket[market] = restored; renderRailLists(); renderDialogWatchlist();
         }
         $('app-toast').classList.remove('visible');
-        showToast(`${symbol} izleme listene eklendi.`);
-      } catch (error) { showToast(error.message || 'Geri alma başarısız.'); }
+        showToast(t`${symbol} izleme listene eklendi.`);
+      } catch (error) { showToast(error.message || t('Geri alma başarısız.')); }
     });
   } catch (error) {
     if (appliesToCurrentMarket && market === selectedMarket) {
@@ -1098,7 +1098,7 @@ async function removeWatchlistSymbol(symbol, market = selectedMarket) {
       renderWatchlist(); if (dashboard) renderPortfolio(dashboard);
       candles = candlesBySymbol[candleCacheKey(selectedSymbol)] || candles;
     }
-    const message = error.message || 'Parite kaldırılamadı.';
+    const message = error.message || t('Parite kaldırılamadı.');
     $('watchlist-message').textContent = message;
     $('market-status').textContent = message;
   }
@@ -1106,25 +1106,25 @@ async function removeWatchlistSymbol(symbol, market = selectedMarket) {
 function renderOrders(orders = []) {
   const body = $('orders-body');
   $('orders-count').textContent = ordersHaveMore
-    ? `${orders.length} emir gösteriliyor · daha eskileri var`
-    : `${orders.length} eşleşen emir`;
+    ? t`${orders.length} emir gösteriliyor · daha eskileri var`
+    : t`${orders.length} eşleşen emir`;
   $('orders-load-more').hidden = !ordersHaveMore;
   if (!orders.length) {
     const row = document.createElement('tr'); const cell = document.createElement('td');
     const filtered = $('orders-date-from').value || $('orders-date-to').value || $('orders-performed-by').value !== 'ALL';
     cell.colSpan = 7; cell.className = 'table-empty';
-    cell.textContent = filtered ? 'Seçili filtrelere uygun emir bulunamadı.'
-      : ordersClearedAt() ? 'Geçmiş temizlendikten sonra yeni emir yok.' : 'Henüz işlem bulunmuyor.';
+    cell.textContent = filtered ? t('Seçili filtrelere uygun emir bulunamadı.')
+      : ordersClearedAt() ? t('Geçmiş temizlendikten sonra yeni emir yok.') : t('Henüz işlem bulunmuyor.');
     row.append(cell); body.replaceChildren(row); return;
   }
   body.replaceChildren(...orders.map(order => {
     const row = document.createElement('tr');
     const side = document.createElement('td'); const sideBadge = document.createElement('span');
     sideBadge.className = `side-badge ${order.side === 'BUY' ? 'buy' : 'sell'}`;
-    sideBadge.textContent = order.side === 'BUY' ? 'AL' : 'SAT'; side.append(sideBadge); row.append(side);
+    sideBadge.textContent = order.side === 'BUY' ? t('AL') : t('SAT'); side.append(sideBadge); row.append(side);
     const values = [order.symbol || 'BTCUSDT', order.price ? formatPrice(order.price) : '—',
-      order.quantity ? money(order.quantity, 6) : '—', order.performedBy === 'USER' ? 'Manuel' : 'Bot',
-      order.status || 'Beklemede', order.createdAt ? new Date(order.createdAt).toLocaleString('tr-TR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'];
+      order.quantity ? money(order.quantity, 6) : '—', order.performedBy === 'USER' ? t('Manuel') : 'Bot',
+      order.status || t('Beklemede'), order.createdAt ? new Date(order.createdAt).toLocaleString(locale, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'];
     values.forEach((value, index) => {
       const cell = document.createElement('td'); cell.textContent = String(value);
       if (index === 4) { const badge = document.createElement('span'); badge.className = 'status-badge'; badge.textContent = String(value); cell.replaceChildren(badge); }
@@ -1156,7 +1156,7 @@ function setOrdersClearState(state) {
 function renderOrdersClearedNote() {
   const clearedAt = ordersClearedAt();
   $('orders-cleared-note').hidden = !clearedAt;
-  if (clearedAt) $('orders-cleared-text').textContent = `${new Date(clearedAt).toLocaleString('tr-TR', { day: '2-digit', month: 'long', hour: '2-digit', minute: '2-digit' })} öncesindeki emirler gizli.`;
+  if (clearedAt) $('orders-cleared-text').textContent = t`${new Date(clearedAt).toLocaleString(locale, { day: '2-digit', month: 'long', hour: '2-digit', minute: '2-digit' })} öncesindeki emirler gizli.`;
 }
 async function clearOrderHistoryView() {
   const previous = ordersClearState();
@@ -1169,10 +1169,10 @@ async function clearOrderHistoryView() {
     if (!response.ok) throw new Error();
     const orders = await response.json();
     newest = Array.isArray(orders) && orders.length ? orders[0].createdAt || '' : '';
-  } catch { showToast('İşlem geçmişi temizlenemedi. Bağlantını kontrol et.'); return; }
+  } catch { showToast(t('İşlem geçmişi temizlenemedi. Bağlantını kontrol et.')); return; }
   setOrdersClearState({ at: new Date().toISOString(), after: newest || previous?.after || '' });
   await fetchOrderHistory();
-  showToast('İşlem geçmişi görünümden temizlendi.', 'Geri al', () => { setOrdersClearState(previous); $('app-toast').classList.remove('visible'); fetchOrderHistory(); });
+  showToast(t('İşlem geçmişi görünümden temizlendi.'), t('Geri al'), () => { setOrdersClearState(previous); $('app-toast').classList.remove('visible'); fetchOrderHistory(); });
 }
 function localDateStart(value) {
   const [year, month, day] = value.split('-').map(Number);
@@ -1193,17 +1193,17 @@ async function fetchOrderHistory({ silent = false } = {}) {
   const from = $('orders-date-from').value;
   const to = $('orders-date-to').value;
   if (from && to && from > to) {
-    $('orders-count').textContent = 'Tarih aralığını kontrol et';
+    $('orders-count').textContent = t('Tarih aralığını kontrol et');
     const row = document.createElement('tr'); const cell = document.createElement('td');
-    cell.colSpan = 7; cell.className = 'table-empty'; cell.textContent = 'Başlangıç tarihi bitiş tarihinden sonra olamaz.';
+    cell.colSpan = 7; cell.className = 'table-empty'; cell.textContent = t('Başlangıç tarihi bitiş tarihinden sonra olamaz.');
     row.append(cell); $('orders-body').replaceChildren(row); return;
   }
   const query = orderHistoryQuery();
   renderOrdersClearedNote();
   if (!silent) {
-    $('orders-count').textContent = 'Emirler yükleniyor…';
+    $('orders-count').textContent = t('Emirler yükleniyor…');
     const row = document.createElement('tr'); const cell = document.createElement('td');
-    cell.colSpan = 7; cell.className = 'table-empty'; cell.textContent = 'Emirler yükleniyor…';
+    cell.colSpan = 7; cell.className = 'table-empty'; cell.textContent = t('Emirler yükleniyor…');
     row.append(cell); $('orders-body').replaceChildren(row);
   }
   try {
@@ -1211,9 +1211,9 @@ async function fetchOrderHistory({ silent = false } = {}) {
     const payload = await response.json().catch(() => ({}));
     if (requestId !== orderHistoryRequest) return;
     if (!response.ok) {
-      const message = payload.message || payload.detail || (response.status === 404
-        ? 'İşlem geçmişi API’si bulunamadı (HTTP 404). Java backend’i yeniden başlat.'
-        : `İşlem geçmişi alınamadı (HTTP ${response.status}).`);
+      const message = serverText(payload.message) || serverText(payload.detail) || (response.status === 404
+        ? t('İşlem geçmişi API’si bulunamadı (HTTP 404). Java backend’i yeniden başlat.')
+        : t`İşlem geçmişi alınamadı (HTTP ${response.status}).`);
       throw new Error(message);
     }
     const page = Array.isArray(payload) ? payload : [];
@@ -1231,9 +1231,9 @@ async function fetchOrderHistory({ silent = false } = {}) {
   } catch (error) {
     if (requestId !== orderHistoryRequest || silent) return;
     const message = error instanceof TypeError
-      ? 'Backend bağlantısı kurulamadı. Java uygulamasının çalıştığını kontrol et.'
-      : error.message || 'İşlem geçmişi yüklenemedi.';
-    $('orders-count').textContent = 'Geçmiş yüklenemedi';
+      ? t('Backend bağlantısı kurulamadı. Java uygulamasının çalıştığını kontrol et.')
+      : error.message || t('İşlem geçmişi yüklenemedi.');
+    $('orders-count').textContent = t('Geçmiş yüklenemedi');
     $('orders-load-more').hidden = true;
     const errorRow = document.createElement('tr'); const errorCell = document.createElement('td');
     errorCell.colSpan = 7; errorCell.className = 'table-empty'; errorCell.textContent = message;
@@ -1257,7 +1257,7 @@ function orderHistoryQuery() {
 async function loadMoreOrders() {
   const oldest = loadedOrders.at(-1)?.createdAt;
   if (!oldest) return;
-  const button = $('orders-load-more'); button.disabled = true; button.textContent = 'Yükleniyor…';
+  const button = $('orders-load-more'); button.disabled = true; button.textContent = t('Yükleniyor…');
   const requestId = orderHistoryRequest;
   try {
     const query = orderHistoryQuery();
@@ -1265,13 +1265,13 @@ async function loadMoreOrders() {
     const response = await fetch(`/api/bot/orders?${query}`, { headers: authHeaders() });
     const page = await response.json().catch(() => []);
     if (requestId !== orderHistoryRequest) return; // filters changed meanwhile
-    if (!response.ok || !Array.isArray(page)) throw new Error(page.message || 'Eski emirler alınamadı.');
+    if (!response.ok || !Array.isArray(page)) throw new Error(serverText(page.message) || t('Eski emirler alınamadı.'));
     const known = new Set(loadedOrders.map(orderKey));
     loadedOrders = [...loadedOrders, ...page.filter(order => !known.has(orderKey(order)))];
     ordersHaveMore = page.length >= ORDER_HISTORY_LIMIT;
     renderOrders(loadedOrders);
-  } catch (error) { showToast(error.message || 'Eski emirler alınamadı.'); }
-  finally { button.disabled = false; button.textContent = 'Daha eski emirleri yükle'; }
+  } catch (error) { showToast(error.message || t('Eski emirler alınamadı.')); }
+  finally { button.disabled = false; button.textContent = t('Daha eski emirleri yükle'); }
 }
 // Chart colours come from the CSS tokens so the canvas follows the design system.
 function chartToken(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
@@ -1330,8 +1330,8 @@ function drawChart() {
     ctx.save(); ctx.strokeStyle = colors.cursor; ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
     ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, rect.height - pad.bottom); ctx.stroke(); ctx.restore();
     const tooltip = $('chart-tooltip');
-    const date = new Date(candle.time * 1000).toLocaleString('tr-TR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-    tooltip.textContent = date + '\nAçılış  ' + formatPrice(candle.open) + '\nYüksek  ' + formatPrice(candle.high) + '\nDüşük    ' + formatPrice(candle.low) + '\nKapanış ' + formatPrice(candle.close) + '\nHacim   ' + money(candle.volume, 4) + ' ' + selectedPair().baseAsset;
+    const date = new Date(candle.time * 1000).toLocaleString(locale, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    tooltip.textContent = date + t('\nAçılış  ') + formatPrice(candle.open) + t('\nYüksek  ') + formatPrice(candle.high) + t('\nDüşük    ') + formatPrice(candle.low) + t('\nKapanış ') + formatPrice(candle.close) + t('\nHacim   ') + money(candle.volume, 4) + ' ' + selectedPair().baseAsset;
     tooltip.style.display = 'block';
     tooltip.style.left = Math.min(Math.max(6, hoverPoint.x + 14), rect.width - 190) + 'px';
     tooltip.style.top = Math.min(Math.max(6, hoverPoint.y + 14), rect.height - 145) + 'px';
@@ -1343,8 +1343,8 @@ function drawChart() {
   ctx.setLineDash([3, 4]); ctx.strokeStyle = colors.last; ctx.globalAlpha = .75; ctx.beginPath(); ctx.moveTo(pad.left, lastY); ctx.lineTo(rect.width - pad.right, lastY); ctx.stroke(); ctx.globalAlpha = 1; ctx.setLineDash([]);
   ctx.fillStyle = colors.last; ctx.fillRect(rect.width - pad.right + 2, lastY - 9, pad.right - 4, 18);
   ctx.fillStyle = colors.lastInk; ctx.fillText(latest.close >= 1000 && !isEquityMarket() ? money(latest.close, 0) : formatPrice(latest.close), rect.width - pad.right + 6, lastY);
-  $('chart-start').textContent = new Date(visible[0].time * 1000).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-  $('chart-end').textContent = new Date(latest.time * 1000).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+  $('chart-start').textContent = new Date(visible[0].time * 1000).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+  $('chart-end').textContent = new Date(latest.time * 1000).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
 }
 async function requestCandles(symbol, market = selectedMarket) {
   try {
@@ -1352,8 +1352,8 @@ async function requestCandles(symbol, market = selectedMarket) {
       : `/api/bot/market/candles?${new URLSearchParams({ limit: '500', symbol })}`;
     const response = await fetch(endpoint, { headers: authHeaders() });
     const data = await response.json().catch(() => null);
-    if (!response.ok) return { symbol, error: data?.message || `HTTP ${response.status}` };
-    if (!Array.isArray(data)) return { symbol, error: 'Mum verisi biçimi geçersiz.' };
+    if (!response.ok) return { symbol, error: serverText(data?.message) || `HTTP ${response.status}` };
+    if (!Array.isArray(data)) return { symbol, error: t('Mum verisi biçimi geçersiz.') };
     const uniqueCandles = new Map();
     data.forEach(candle => {
       const timestamp = Number(candle?.time);
@@ -1364,7 +1364,7 @@ async function requestCandles(symbol, market = selectedMarket) {
     });
     return { symbol, data: [...uniqueCandles.values()].sort((a, b) => a.time - b.time) };
   } catch (error) {
-    return { symbol, error: error.message || 'Ağ isteği başarısız.' };
+    return { symbol, error: error.message || t('Ağ isteği başarısız.') };
   }
 }
 function renderSelectedCandles(error = '') {
@@ -1380,7 +1380,7 @@ function renderSelectedCandles(error = '') {
   if (error) $('price').classList.remove('loading-skeleton');
   $('chart-start').textContent = '—';
   $('chart-end').textContent = '—';
-  $('chart-empty').textContent = error ? `Mum verisi alınamadı. ${error}` : 'Bu parite için mum verisi bulunamadı.';
+  $('chart-empty').textContent = error ? t`Mum verisi alınamadı. ${error}` : t('Bu parite için mum verisi bulunamadı.');
   drawChart();
 }
 async function fetchCandles() {
@@ -1414,19 +1414,19 @@ async function loadAlpacaHoldings(force = false) {
   try {
     const connection = await fetch('/api/user/alpaca-paper', { headers: authHeaders() });
     const account = await connection.json().catch(() => ({}));
-    if (!connection.ok) throw new Error(account.message || 'Alpaca bağlantısı kontrol edilemedi.');
+    if (!connection.ok) throw new Error(serverText(account.message) || t('Alpaca bağlantısı kontrol edilemedi.'));
     if (!account.connected) {
       alpacaHoldings = { status: 'none', rows: [], portfolioValue: 0, loadedAt: Date.now(), message: '' };
     } else {
-      if (account.error) throw new Error(account.error);
+      if (account.error) throw new Error(serverText(account.error));
       const response = await fetch('/api/user/alpaca-paper/positions', { headers: authHeaders() });
       const positions = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(positions.message || 'Alpaca pozisyonları alınamadı.');
+      if (!response.ok) throw new Error(serverText(positions.message) || t('Alpaca pozisyonları alınamadı.'));
       alpacaHoldings = { status: 'ok', rows: Array.isArray(positions) ? positions : [],
         portfolioValue: Number(account.account?.portfolioValue || 0), loadedAt: Date.now(), message: '' };
     }
   } catch (error) {
-    alpacaHoldings = { status: 'error', rows: [], portfolioValue: 0, loadedAt: Date.now(), message: error.message || 'Alpaca pozisyonları alınamadı.' };
+    alpacaHoldings = { status: 'error', rows: [], portfolioValue: 0, loadedAt: Date.now(), message: error.message || t('Alpaca pozisyonları alınamadı.') };
   }
   if (dashboard) renderPortfolio(dashboard);
 }
@@ -1455,11 +1455,11 @@ function portfolioHoldingRow({ asset, amount, value, market }, total, currency) 
   const icon = document.createElement('span'); setCoinIcon(icon, asset, market);
   const copy = document.createElement('span'); copy.className = 'asset-name-copy';
   const title = document.createElement('strong'); title.textContent = equity ? asset : assetDisplayName(asset);
-  const ticker = document.createElement('small'); ticker.textContent = equity ? 'Hisse · Alpaca Paper' : asset;
+  const ticker = document.createElement('small'); ticker.textContent = equity ? t('Hisse · Alpaca Paper') : asset;
   copy.append(title, ticker); assetName.append(icon, copy); assetCell.append(assetName); row.append(assetCell);
   const amountCell = document.createElement('td');
-  amountCell.textContent = `${Number(amount).toLocaleString('tr-TR', { maximumFractionDigits: equity ? 4 : 8 })}${equity ? ' adet' : ''}`; row.append(amountCell);
-  const valueCell = document.createElement('td'); valueCell.textContent = Number.isFinite(value) ? `${money(value)} ${currency}` : 'Fiyat bulunamadı'; row.append(valueCell);
+  amountCell.textContent = `${Number(amount).toLocaleString(locale, { maximumFractionDigits: equity ? 4 : 8 })}${equity ? t(' adet') : ''}`; row.append(amountCell);
+  const valueCell = document.createElement('td'); valueCell.textContent = Number.isFinite(value) ? `${money(value)} ${currency}` : t('Fiyat bulunamadı'); row.append(valueCell);
   const allocationCell = document.createElement('td');
   const allocation = Number.isFinite(value) && total > 0 ? Math.max(0, Math.min(100, value / total * 100)) : 0;
   const allocationWrap = document.createElement('span'); allocationWrap.className = 'asset-allocation';
@@ -1495,7 +1495,7 @@ function renderPortfolio(data) {
   const comparators = {
     'value-desc': (a, b) => (Number.isFinite(b.value) ? b.value : -1) - (Number.isFinite(a.value) ? a.value : -1),
     'value-asc': (a, b) => (Number.isFinite(a.value) ? a.value : Number.POSITIVE_INFINITY) - (Number.isFinite(b.value) ? b.value : Number.POSITIVE_INFINITY),
-    'name-asc': (a, b) => a.asset.localeCompare(b.asset, 'tr'),
+    'name-asc': (a, b) => a.asset.localeCompare(b.asset, locale),
     'amount-desc': (a, b) => b.amount - a.amount
   };
   const compare = comparators[sortBy] || comparators['value-desc'];
@@ -1504,31 +1504,31 @@ function renderPortfolio(data) {
 
   const unpricedCount = binanceHoldings.filter(row => !Number.isFinite(row.value)).length;
   $('total-balance-label').textContent = unpricedCount
-    ? `Binance Spot toplamı · ${unpricedCount} varlık fiyatlanamadı`
-    : 'Binance Spot toplam değeri';
+    ? t`Binance Spot toplamı · ${unpricedCount} varlık fiyatlanamadı`
+    : t('Binance Spot toplam değeri');
   $('portfolio-holding-count').textContent = String(binanceHoldings.length + alpacaRows.length);
   $('sub-balances').textContent = alpacaHoldings.status === 'ok'
-    ? `${binanceHoldings.length} coin · ${alpacaRows.length} hisse pozisyonu`
-    : `${binanceHoldings.length} coin · Binance Spot`;
+    ? t`${binanceHoldings.length} coin · ${alpacaRows.length} hisse pozisyonu`
+    : t`${binanceHoldings.length} coin · Binance Spot`;
   const shown = binanceVisible.length + alpacaVisible.length; const all = binanceHoldings.length + alpacaRows.length;
   $('asset-holdings-caption').textContent = unpricedCount
-    ? `${shown}/${all} gösteriliyor · ${unpricedCount} varlık için fiyat yok`
-    : `${shown}/${all} varlık gösteriliyor`;
+    ? t`${shown}/${all} gösteriliyor · ${unpricedCount} varlık için fiyat yok`
+    : t`${shown}/${all} varlık gösteriliyor`;
 
   const rows = [];
-  rows.push(portfolioGroupRow('Binance Spot', data.hasApiKeys ? `${binanceVisible.length}/${binanceHoldings.length} coin · USDT` : 'Bağlı değil'));
-  if (!data.hasApiKeys) rows.push(portfolioStateRow('Coin bakiyelerini görmek için Binance API bağlantısını ekle.', 'Binance’i bağla'));
+  rows.push(portfolioGroupRow('Binance Spot', data.hasApiKeys ? t`${binanceVisible.length}/${binanceHoldings.length} coin · USDT` : t('Bağlı değil')));
+  if (!data.hasApiKeys) rows.push(portfolioStateRow(t('Coin bakiyelerini görmek için Binance API bağlantısını ekle.'), t('Binance’i bağla')));
   else if (data.balanceError && !balanceKnown()) rows.push(portfolioStateRow(data.balanceError));
-  else if (!binanceVisible.length) rows.push(portfolioStateRow(binanceHoldings.length ? 'İzleme listendeki coinlerden bakiyesi olan yok.' : 'Binance hesabında bakiyesi bulunan coin yok.'));
+  else if (!binanceVisible.length) rows.push(portfolioStateRow(binanceHoldings.length ? t('İzleme listendeki coinlerden bakiyesi olan yok.') : t('Binance hesabında bakiyesi bulunan coin yok.')));
   else rows.push(...binanceVisible.map(row => portfolioHoldingRow(row, total, 'USDT')));
 
-  const alpacaDetail = alpacaHoldings.status === 'ok' ? `${alpacaVisible.length}/${alpacaRows.length} pozisyon · USD`
-    : alpacaHoldings.status === 'none' ? 'Bağlı değil' : alpacaHoldings.status === 'error' ? 'Alınamadı' : 'Yükleniyor';
+  const alpacaDetail = alpacaHoldings.status === 'ok' ? t`${alpacaVisible.length}/${alpacaRows.length} pozisyon · USD`
+    : alpacaHoldings.status === 'none' ? t('Bağlı değil') : alpacaHoldings.status === 'error' ? t('Alınamadı') : t('Yükleniyor');
   rows.push(portfolioGroupRow('Alpaca Paper', alpacaDetail));
-  if (alpacaHoldings.status === 'none') rows.push(portfolioStateRow('Hisse pozisyonlarını görmek için Alpaca Paper hesabını bağla.', 'Alpaca’yı bağla'));
+  if (alpacaHoldings.status === 'none') rows.push(portfolioStateRow(t('Hisse pozisyonlarını görmek için Alpaca Paper hesabını bağla.'), t('Alpaca’yı bağla')));
   else if (alpacaHoldings.status === 'error') rows.push(portfolioStateRow(alpacaHoldings.message));
-  else if (alpacaHoldings.status !== 'ok') rows.push(portfolioStateRow('Alpaca Paper pozisyonları yükleniyor…'));
-  else if (!alpacaVisible.length) rows.push(portfolioStateRow(alpacaRows.length ? 'İzleme listendeki hisselerden pozisyonun yok.' : 'Alpaca Paper hesabında açık pozisyon yok.'));
+  else if (alpacaHoldings.status !== 'ok') rows.push(portfolioStateRow(t('Alpaca Paper pozisyonları yükleniyor…')));
+  else if (!alpacaVisible.length) rows.push(portfolioStateRow(alpacaRows.length ? t('İzleme listendeki hisselerden pozisyonun yok.') : t('Alpaca Paper hesabında açık pozisyon yok.')));
   else rows.push(...alpacaVisible.map(row => portfolioHoldingRow(row, alpacaHoldings.portfolioValue, 'USD')));
   $('asset-holdings-body').replaceChildren(...rows);
 }
@@ -1539,8 +1539,9 @@ function assetDisplayName(asset) {
 async function fetchDashboard() {
   try {
     const response = await fetch('/api/bot/dashboard', { headers: authHeaders() });
-    if (!response.ok) throw new Error(`Dashboard alınamadı (${response.status}).`);
+    if (!response.ok) throw new Error(t`Dashboard alınamadı (${response.status}).`);
     const data = await response.json();
+    data.balanceError = serverText(data.balanceError);
     // During an outage the last known balances stay on screen, next to the reason.
     if (data.balanceError && dashboard?.username === data.username) {
       for (const field of ['usdtBalance', 'btcBalance', 'totalBalanceUsdt', 'assetBalances', 'assetValuesUsdt']) data[field] = dashboard[field];
@@ -1555,68 +1556,68 @@ async function fetchDashboard() {
     // The headline price comes from the watchlist quotes; the dashboard's BTC price is only a first-paint fallback.
     if (!isEquityMarket() && selectedSymbol === 'BTCUSDT' && !(selectedPrice > 0) && dashboard.currentPrice > 0) updatePrice(dashboard.currentPrice);
     else updateTradeEstimate();
-    const totalBalance = !dashboard.hasApiKeys ? 'API bağlantısı gerekli'
-      : balanceKnown() ? `${money(dashboard.totalBalanceUsdt)} USDT` : 'Alınamadı';
+    const totalBalance = !dashboard.hasApiKeys ? t('API bağlantısı gerekli')
+      : balanceKnown() ? `${money(dashboard.totalBalanceUsdt)} USDT` : t('Alınamadı');
     $('total-balance').textContent = totalBalance;
     $('home-total-balance').textContent = totalBalance;
     renderPortfolio(dashboard);
     const pnl = Number(dashboard.pnlUsdt || 0); $('pnl').textContent = `${pnl >= 0 ? '+' : ''}${money(pnl)} USDT`;
     $('pnl').classList.toggle('price-up', pnl >= 0); $('pnl').classList.toggle('price-down', pnl < 0);
-    $('pnl-pct').textContent = `${signed(dashboard.pnlPercentage, '%')} · satılan pozisyonların maliyetine göre`;
-    $('pnl-equity').textContent = `Hisse: ${signed(dashboard.equityPnlUsd)} USD`;
-    $('home-bot-status').textContent = 'Borsa ve sembol botlarını yönet';
+    $('pnl-pct').textContent = t`${signed(dashboard.pnlPercentage, true)} · satılan pozisyonların maliyetine göre`;
+    $('pnl-equity').textContent = t`Hisse: ${signed(dashboard.equityPnlUsd)} USD`;
+    $('home-bot-status').textContent = t('Borsa ve sembol botlarını yönet');
     $('home-bot-status').classList.remove('running');
     $('market-status').textContent = isEquityMarket()
-      ? (alpacaAccount?.connected ? 'Alpaca Paper · IEX' : 'Profilinden Alpaca Paper hesabını bağla')
-      : dashboard.balanceError?.split('. ')[0] || (selectedPrice > 0 ? 'Binance Spot · canlı fiyat' : 'Piyasa verisi bekleniyor');
-  } catch { $('home-total-balance').classList.remove('loading-skeleton'); $('total-balance').classList.remove('loading-skeleton'); $('market-status').textContent = 'Bağlantı kesildi'; }
+      ? (alpacaAccount?.connected ? 'Alpaca Paper · IEX' : t('Profilinden Alpaca Paper hesabını bağla'))
+      : dashboard.balanceError?.split('. ')[0] || (selectedPrice > 0 ? t('Binance Spot · canlı fiyat') : t('Piyasa verisi bekleniyor'));
+  } catch { $('home-total-balance').classList.remove('loading-skeleton'); $('total-balance').classList.remove('loading-skeleton'); $('market-status').textContent = t('Bağlantı kesildi'); }
 }
 function selectSide(side) {
   selectedSide = side;
   document.querySelectorAll('.side-choice').forEach(button => {
     const selected = button.dataset.side === side; button.classList.toggle('selected', selected); button.setAttribute('aria-pressed', String(selected));
   });
-  $('manual-trade-submit').textContent = side === 'BUY' ? 'Alış emrini gözden geçir' : 'Satış emrini gözden geçir';
+  $('manual-trade-submit').textContent = side === 'BUY' ? t('Alış emrini gözden geçir') : t('Satış emrini gözden geçir');
   $('manual-trade-submit').classList.toggle('button-sell', side === 'SELL'); updateSelectedMarket();
 }
 async function submitTrade(event) {
   event.preventDefault(); if (manualTradeSubmitting) return;
-  if (!dashboard?.username) { $('manual-trade-message').textContent = 'Hesap bilgileri yüklenene kadar bekle.'; return; }
+  if (!dashboard?.username) { $('manual-trade-message').textContent = t('Hesap bilgileri yüklenene kadar bekle.'); return; }
   const amount = Number($('manual-trade-amount').value); if (!Number.isFinite(amount) || amount <= 0) return;
   if (isEquityMarket() && !alpacaAccount?.connected) {
-    $('manual-trade-message').textContent = 'İşlemden önce profilinden Alpaca Paper hesabını bağla.';
+    $('manual-trade-message').textContent = t('İşlemden önce profilinden Alpaca Paper hesabını bağla.');
     return;
   }
   const live = dashboard?.binanceEnvironment === 'LIVE';
   const pair = selectedPair();
   const equity = isEquityMarket();
   const amountAsset = selectedSide === 'BUY' ? pair.quoteAsset : pair.baseAsset;
-  const prompt = equity ? `ALPACA PAPER EMRİ · ${selectedSide === 'BUY' ? 'ALIM' : 'SATIŞ'} · ${pair.symbol}\n${amount} hisse\nBu emir yalnızca sanal Alpaca Paper hesabına gönderilecek. Devam edilsin mi?`
-    : live ? `CANLI EMİR · ${selectedSide === 'BUY' ? 'ALIM' : 'SATIŞ'} · ${pair.symbol}\n${amount} ${amountAsset}\nGerçek varlıklarla emir gönderilsin mi?`
-      : `${selectedSide === 'BUY' ? 'ALIM' : 'SATIŞ'} · ${pair.symbol} · ${amount} ${amountAsset}\nTestnet emri gözden geçirilsin mi?`;
+  const prompt = equity ? t`ALPACA PAPER EMRİ · ${selectedSide === 'BUY' ? t('ALIM') : t('SATIŞ')} · ${pair.symbol}\n${amount} hisse\nBu emir yalnızca sanal Alpaca Paper hesabına gönderilecek. Devam edilsin mi?`
+    : live ? t`CANLI EMİR · ${selectedSide === 'BUY' ? t('ALIM') : t('SATIŞ')} · ${pair.symbol}\n${amount} ${amountAsset}\nGerçek varlıklarla emir gönderilsin mi?`
+      : t`${selectedSide === 'BUY' ? t('ALIM') : t('SATIŞ')} · ${pair.symbol} · ${amount} ${amountAsset}\nTestnet emri gözden geçirilsin mi?`;
   if (!window.confirm(prompt)) return;
   const requestIdentity = JSON.stringify([dashboard.username, selectedMarket, selectedSymbol, selectedSide, amount]);
   if (pendingManualTrade && pendingManualTrade.identity !== requestIdentity) {
-    $('manual-trade-message').textContent = 'Önceki emrin sonucu belirsiz. Aynı isteği yeniden göndererek durumunu netleştir.';
+    $('manual-trade-message').textContent = t('Önceki emrin sonucu belirsiz. Aynı isteği yeniden göndererek durumunu netleştir.');
     return;
   }
   if (!pendingManualTrade) {
     pendingManualTrade = { owner: dashboard.username, identity: requestIdentity, key: createIdempotencyKey() };
     sessionStorage.setItem('pendingManualTrade', JSON.stringify(pendingManualTrade));
   }
-  manualTradeSubmitting = true; $('manual-trade-submit').disabled = true; $('manual-trade-message').textContent = 'Emir gönderiliyor…';
+  manualTradeSubmitting = true; $('manual-trade-submit').disabled = true; $('manual-trade-message').textContent = t('Emir gönderiliyor…');
   try {
     const endpoint = equity ? '/api/user/alpaca-paper/orders' : '/api/bot/manual-trade';
     const order = equity ? { symbol: selectedSymbol, side: selectedSide, quantity: amount }
       : { symbol: selectedSymbol, side: selectedSide, amount, confirmLiveTrading: live };
     const response = await fetch(endpoint, { method: 'POST', headers: { ...authHeaders(true), 'Idempotency-Key': pendingManualTrade.key }, body: JSON.stringify(order) });
     const result = await response.json().catch(() => ({}));
-    $('manual-trade-message').textContent = response.ok ? `Emir alındı · ${result.status || 'durum bekleniyor'}${equity ? ' · Alpaca Paper' : ''}` : result.message || 'Emir gönderilemedi.';
+    $('manual-trade-message').textContent = response.ok ? t`Emir alındı · ${result.status || t('durum bekleniyor')}${equity ? ' · Alpaca Paper' : ''}` : serverText(result.message) || t('Emir gönderilemedi.');
     if (response.ok) $('manual-trade-amount').value = '';
     if (response.ok || (response.status < 500 && response.status !== 409)) {
       pendingManualTrade = null; sessionStorage.removeItem('pendingManualTrade');
     }
-  } catch { $('manual-trade-message').textContent = 'Sunucuya ulaşılamadı. Aynı emirle yeniden deneyerek sonucunu kontrol et.'; }
+  } catch { $('manual-trade-message').textContent = t('Sunucuya ulaşılamadı. Aynı emirle yeniden deneyerek sonucunu kontrol et.'); }
   finally {
     manualTradeSubmitting = false; $('manual-trade-submit').disabled = false;
     if (equity) { alpacaPositions[selectedSymbol] = undefined; await Promise.all([loadAlpacaAccount(), fetchAlpacaPosition(selectedSymbol)]); }
@@ -1675,7 +1676,7 @@ document.querySelectorAll('.exchange[data-market]').forEach(button => button.add
   selectedSymbol = selectedSymbolsByMarket[market] || (isEquityMarket(market) ? '' : 'BTCUSDT');
   resetChartForSelection();
   renderWatchlist();
-  $('market-status').textContent = isEquityMarket(market) ? 'Alpaca Paper bağlantısı kontrol ediliyor…' : 'Binance Spot';
+  $('market-status').textContent = isEquityMarket(market) ? t('Alpaca Paper bağlantısı kontrol ediliyor…') : 'Binance Spot';
   navigateToPage('market');
   await loadWatchlist(market);
 }));

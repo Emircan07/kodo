@@ -6,7 +6,7 @@ async function request(url, method = 'GET', body) {
   const responseText = await response.text();
   let payload = {};
   try { payload = responseText ? JSON.parse(responseText) : {}; } catch { /* Non-JSON API error */ }
-  if (!response.ok) throw new Error(payload.message || payload.detail || payload.title || `İstek tamamlanamadı (HTTP ${response.status}).`);
+  if (!response.ok) throw new Error(serverText(payload.message) || serverText(payload.detail) || payload.title || t`İstek tamamlanamadı (HTTP ${response.status}).`);
   return payload;
 }
 function usd(value) {
@@ -17,21 +17,21 @@ async function loadAlpacaPaper() {
   try {
     const connection = await request('/api/user/alpaca-paper');
     if (!connection.connected) {
-      status.textContent = 'Henüz Alpaca Paper hesabı bağlanmadı.';
+      status.textContent = t('Henüz Alpaca Paper hesabı bağlanmadı.');
       $('alpaca-account').classList.add('hidden');
       $('alpaca-disconnect').hidden = true;
       return;
     }
     $('alpaca-disconnect').hidden = false;
     if (!connection.account) {
-      status.textContent = connection.error || 'Anahtarlar kayıtlı, Alpaca hesabı şu anda doğrulanamıyor.';
+      status.textContent = serverText(connection.error) || t('Anahtarlar kayıtlı, Alpaca hesabı şu anda doğrulanamıyor.');
       status.classList.add('error');
       $('alpaca-account').classList.add('hidden');
       return;
     }
     const account = connection.account;
     status.classList.remove('error');
-    status.textContent = `Alpaca Paper bağlı · ${account.currency} sanal hesap${account.tradingBlocked ? ' · işlem kısıtlı' : ''}`;
+    status.textContent = t`Alpaca Paper bağlı · ${account.currency} sanal hesap${account.tradingBlocked ? t(' · işlem kısıtlı') : ''}`;
     $('alpaca-account-status').textContent = account.status;
     $('alpaca-cash').textContent = usd(account.cash);
     $('alpaca-buying-power').textContent = usd(account.buyingPower);
@@ -48,11 +48,11 @@ async function loadBinanceSettings() {
   const notice = $('binance-notice');
   try {
     const settings = await request('/api/user/api-keys');
-    $('binance-state-pill').textContent = settings.configured ? 'Testnet API kayıtlı' : 'API bağlı değil';
+    $('binance-state-pill').textContent = settings.configured ? t('Testnet API kayıtlı') : t('API bağlı değil');
     notice.classList.remove('error');
     notice.textContent = settings.configured
-      ? 'Binance Testnet anahtarları kayıtlı. Güvenlik için anahtar değerleri gösterilmiyor.'
-      : 'Henüz Binance API anahtarı kaydedilmedi.';
+      ? t('Binance Testnet anahtarları kayıtlı. Güvenlik için anahtar değerleri gösterilmiyor.')
+      : t('Henüz Binance API anahtarı kaydedilmedi.');
   } catch (error) {
     notice.textContent = error.message;
     notice.classList.add('error');
@@ -60,8 +60,8 @@ async function loadBinanceSettings() {
 }
 $('binance-form').addEventListener('submit', async event => {
   event.preventDefault();
-  const button = $('binance-save'); button.disabled = true; button.textContent = 'Kaydediliyor…';
-  $('binance-notice').textContent = 'Binance bağlantısı kaydediliyor…';
+  const button = $('binance-save'); button.disabled = true; button.textContent = t('Kaydediliyor…');
+  $('binance-notice').textContent = t('Binance bağlantısı kaydediliyor…');
   try {
     await request('/api/user/api-keys', 'POST', {
       apiKey: $('binance-api-key').value.trim(),
@@ -69,16 +69,16 @@ $('binance-form').addEventListener('submit', async event => {
     });
     $('binance-api-key').value = ''; $('binance-api-secret').value = '';
     await loadBinanceSettings();
-    $('binance-notice').textContent += ' Binance hesabı paneli güncelleniyor.';
+    $('binance-notice').textContent += t(' Binance hesabı paneli güncelleniyor.');
   } catch (error) {
     $('binance-notice').textContent = error.message;
     $('binance-notice').classList.add('error');
-  } finally { button.disabled = false; button.textContent = 'Binance bağlantısını kaydet'; }
+  } finally { button.disabled = false; button.textContent = t('Binance bağlantısını kaydet'); }
 });
 $('alpaca-form').addEventListener('submit', async event => {
   event.preventDefault();
   const button = $('alpaca-connect');
-  button.disabled = true; button.textContent = 'Doğrulanıyor…';
+  button.disabled = true; button.textContent = t('Doğrulanıyor…');
   try {
     await request('/api/user/alpaca-paper', 'PUT', {
       apiKey: $('alpaca-api-key').value.trim(), apiSecret: $('alpaca-api-secret').value.trim()
@@ -88,7 +88,7 @@ $('alpaca-form').addEventListener('submit', async event => {
   } catch (error) {
     $('alpaca-notice').textContent = error.message;
     $('alpaca-notice').classList.add('error');
-  } finally { button.disabled = false; button.textContent = 'Paper hesabını bağla'; }
+  } finally { button.disabled = false; button.textContent = t('Paper hesabını bağla'); }
 });
 $('alpaca-disconnect').addEventListener('click', async () => {
   const button = $('alpaca-disconnect'); button.disabled = true;
@@ -96,7 +96,7 @@ $('alpaca-disconnect').addEventListener('click', async () => {
     await request('/api/user/alpaca-paper', 'DELETE');
     $('alpaca-account').classList.add('hidden');
     $('alpaca-notice').classList.remove('error');
-    $('alpaca-notice').textContent = 'Alpaca Paper bağlantısı ve kayıtlı anahtarlar kaldırıldı.';
+    $('alpaca-notice').textContent = t('Alpaca Paper bağlantısı ve kayıtlı anahtarlar kaldırıldı.');
     button.hidden = true;
   } catch (error) { $('alpaca-notice').textContent = error.message; $('alpaca-notice').classList.add('error'); }
   finally { button.disabled = false; }

@@ -11,11 +11,11 @@ A trading bot that runs on your own computer. It buys and sells with an RSI rule
 ## What it does
 
 - **Bots:** A separate RSI bot for every coin or stock on your watchlist. By default it waits for RSI to fall below 30, buys when it climbs back above 35 and sells above 70, or earlier at its stop or target price; you can change the values for each bot. Bots run until you stop them.
-- **Limits:** Set a maximum daily loss, a number of buys per day and a position size. **Acil durdur** (emergency stop) blocks all new buys at once; selling continues.
+- **Limits:** Set a maximum daily loss, a number of buys per day and a position size. **Emergency stop** blocks all new buys at once; selling continues.
 - **Manual orders:** Buy or sell at the market price from the chart page, with a confirmation first.
 - **Portfolio and history:** Your balances, realized profit and loss, and every order, marked as yours or the bot's.
 
-The interface is in Turkish for now.
+The interface is in English and Turkish. It follows your browser's language; the **EN** / **TR** button at the top right switches it.
 
 ## Install
 
@@ -42,7 +42,7 @@ Skip the first two lines if you already have Node.js 20 or newer and Java 25 or 
 
 ## Connect an exchange
 
-Open **Ayarlar** (the gear icon) and paste the keys. One of the two is enough.
+Open **Settings** (the gear icon) and paste the keys. One of the two is enough.
 
 | Exchange | Where to get the keys |
 |---|---|
@@ -54,7 +54,7 @@ Binance is blocked on some networks. If the chart says the exchange cannot be re
 ## Know before you start
 
 - **Bots and stops work only while Kōdo is open.** The app watches the stop price itself; it is not an order waiting at the exchange. If you close the app or the computer sleeps, an open position is left unwatched.
-- **After a restart, bots do not buy** until you press **Devam et** (continue) on them. They still manage an open position.
+- **After a restart, bots do not buy** until you press **Resume** on them. They still manage an open position.
 - **The default target is smaller than the fees.** Binance's standard fee is about 0.2% for a buy and a sell together, while the bot can aim for as little as about 0.14%. With real money the default strategy would probably lose. Treat it as a starting point.
 
 ## Your data
@@ -74,10 +74,11 @@ Java 25, Spring Boot, PostgreSQL, and plain HTML, CSS and JavaScript.
 
 ```sh
 ./mvnw test
+node --test src/test/js/i18n.test.mjs
 node bin/kodo.mjs
 ```
 
-The tests start their own temporary database. `KODO_DATA` changes the data folder and `KODO_PORT` the port, so you can try changes without touching your own data. The trading rule is in `strategy/RsiStrategyService.java`, the pages in `src/main/resources/static`.
+The tests start their own temporary database. `KODO_DATA` changes the data folder and `KODO_PORT` the port, so you can try changes without touching your own data. The trading rule is in `strategy/RsiStrategyService.java`, the pages in `src/main/resources/static`. The texts are written in Turkish and their English versions are in `static/js/i18n.js`; a test fails when one is missing.
 
 ## License
 

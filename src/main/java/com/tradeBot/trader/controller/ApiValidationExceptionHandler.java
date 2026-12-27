@@ -26,7 +26,7 @@ import java.util.UUID;
 
 /**
  * Every API error reaches the browser as {"message": "..."} in plain Turkish, saying what was wrong
- * and, where it helps, what to do next. Internals (stack traces, class names) stay in the server log.
+ * and, where it helps, what to do next. The page translates it with static/js/i18n.js. Internals (stack traces, class names) stay in the server log.
  */
 @Slf4j
 @RestControllerAdvice

@@ -22,7 +22,7 @@
 .profile-field { display: grid; gap: 8px; }
 .alpaca-form { display: grid; gap: 16px; }
 .alpaca-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-.action-group { display: flex; gap: 8px; }
+.action-group { display: flex; align-items: center; gap: 8px; }
 .broker-notice { color: var(--muted); }
 .broker-notice.error { color: var(--negative); }
 .alpaca-account { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: var(--radius-control); }
