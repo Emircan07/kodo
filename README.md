@@ -15,7 +15,7 @@ A trading bot that runs on your own computer. It buys and sells with an RSI rule
 - **Manual orders:** Buy or sell at the market price from the chart page, with a confirmation first.
 - **Portfolio and history:** Your balances, realized profit and loss, and every order, marked as yours or the bot's.
 
-The interface is in English and Turkish. It follows your browser's language; the **EN** / **TR** button at the top right switches it.
+The interface is in English and Turkish. It follows your browser's language; switch it with **TR** / **EN** at the top right.
 
 ## Install
 

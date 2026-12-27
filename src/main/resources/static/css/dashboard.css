@@ -140,7 +140,7 @@ kbd { white-space: nowrap; padding: 2px 8px; border: 1px solid var(--border); bo
 .home-quick-grid strong { font-size: var(--fs-kpi); line-height: 30px; font-weight: 600; }
 .home-quick-grid p { color: var(--faint); font-size: 13px; }
 .home-bot-summary strong { font-size: var(--fs-section); line-height: 24px; }
-.home-bot-summary .text-link { justify-self: start; }
+.home-quick-grid .text-link { justify-self: start; }
 
 .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
 .section-head h2 { font-size: var(--fs-section); font-weight: 600; }

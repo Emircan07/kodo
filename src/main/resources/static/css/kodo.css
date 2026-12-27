@@ -81,6 +81,10 @@ svg path, svg circle, svg rect { vector-effect: non-scaling-stroke; }
 .text-link:hover { text-decoration-color: var(--accent); }
 .icon-button { display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid transparent; border-radius: var(--radius-control); background: none; color: var(--muted); cursor: pointer; transition: background var(--t-hover) var(--ease), color var(--t-hover) var(--ease); }
 .icon-button:hover { background: var(--raised); color: var(--text); }
+.language-switch { display: flex; flex: none; border: 1px solid var(--border); border-radius: var(--radius-control); }
+.language-switch button { min-width: 36px; height: 32px; padding: 0 8px; border: 0; border-radius: calc(var(--radius-control) - 1px); background: none; color: var(--muted); font-size: var(--fs-small); font-weight: 500; cursor: pointer; }
+.language-switch button:hover { color: var(--text); }
+.language-switch button[aria-pressed="true"] { background: var(--raised); color: var(--text); font-weight: 600; }
 .icon-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
 /* fields: label above, 40px controls */

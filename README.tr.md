@@ -15,7 +15,7 @@ Kendi bilgisayarında çalışan bir alım satım botu. **Binance Spot Testnet**
 - **Elle emir:** Grafik sayfasından piyasa fiyatıyla alıp satabilirsin; göndermeden önce onay istenir.
 - **Portföy ve geçmiş:** Bakiyelerin, gerçekleşen kâr ve zararın ve bütün emirler; hangisini senin, hangisini botun verdiği yazar.
 
-Arayüz Türkçe ve İngilizcedir. Tarayıcının dilini izler; sağ üstteki **TR** / **EN** düğmesiyle değiştirebilirsin.
+Arayüz Türkçe ve İngilizcedir. Tarayıcının dilini izler; sağ üstteki **TR** / **EN** ile değiştirebilirsin.
 
 ## Kurulum
 

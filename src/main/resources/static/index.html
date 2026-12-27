@@ -25,7 +25,7 @@
       <div class="market-health"><i class="connection-dot"></i><span id="market-status">Piyasa bağlanıyor</span></div>
       <span class="environment-tag" id="environment-tag">TESTNET</span>
       <button id="command-trigger" class="command-trigger" type="button" aria-haspopup="dialog" aria-expanded="false"><span>Ara</span><kbd id="command-shortcut-hint">Ctrl K</kbd></button>
-      <button class="icon-button" type="button" data-language></button>
+      <div class="language-switch" role="group" aria-label="Dil"><button type="button" data-language="tr" lang="tr" title="Türkçe">TR</button><button type="button" data-language="en" lang="en" title="English">EN</button></div>
       <button id="settings-button" class="icon-button" type="button" aria-label="Borsa API ayarları"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg></button>
     </div>
   </header>
@@ -81,7 +81,7 @@
     </section>
 
     <section class="home-quick-grid" data-app-page="market" aria-label="Hesap ve bot özeti">
-      <article class="home-total-summary"><h2>Toplam varlık</h2><strong id="home-total-balance" class="num loading-skeleton">—</strong><p>Binance hesabının yaklaşık toplam değeri</p></article>
+      <article class="home-total-summary"><h2>Toplam varlık</h2><strong id="home-total-balance" class="num loading-skeleton">—</strong><p>Binance hesabının yaklaşık toplam değeri</p><a id="home-connect" class="text-link" href="/settings.html" hidden>Binance’i bağla</a></article>
       <article class="home-bot-summary"><h2>Botlar · <span id="home-bot-market-label">Binance Spot</span></h2><strong id="home-bot-status">Her sembolün botu ayrı yönetilir</strong><a class="text-link" href="#bot" data-open-page="bot">Botları yönet</a></article>
     </section>
     <div class="page-heading" data-app-page="portfolio"><div><h1>Portföy</h1><p id="sub-balances">Varlık dağılımın ve işlem performansın</p></div><div class="portfolio-total"><span id="total-balance-label">Toplam portföy değeri</span><strong id="total-balance" class="num loading-skeleton">—</strong></div></div>

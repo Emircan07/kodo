@@ -1560,6 +1560,7 @@ async function fetchDashboard() {
       : balanceKnown() ? `${money(dashboard.totalBalanceUsdt)} USDT` : t('Alınamadı');
     $('total-balance').textContent = totalBalance;
     $('home-total-balance').textContent = totalBalance;
+    $('home-connect').hidden = dashboard.hasApiKeys;
     renderPortfolio(dashboard);
     const pnl = Number(dashboard.pnlUsdt || 0); $('pnl').textContent = `${pnl >= 0 ? '+' : ''}${money(pnl)} USDT`;
     $('pnl').classList.toggle('price-up', pnl >= 0); $('pnl').classList.toggle('price-down', pnl < 0);

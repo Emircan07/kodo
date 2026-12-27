@@ -4,7 +4,7 @@ const EN = {
   // Navigation and page frame
   'Kōdo — Piyasa': 'Kōdo — Market', 'Kōdo ana sayfa': 'Kōdo home', 'Borsaları ve izleme listesini aç': 'Open exchanges and watchlist',
   'Spot işlem': 'Spot trading', 'Uygulama sayfaları': 'App pages', 'Sayfalar': 'Pages', 'Piyasa': 'Market', 'Botlar': 'Bots', 'Portföy': 'Portfolio',
-  'İşlemler': 'Orders', 'Ayarlar': 'Settings', 'Ara': 'Search', 'Borsa API ayarları': 'Exchange API settings', 'Piyasa bağlanıyor': 'Connecting to market',
+  'İşlemler': 'Orders', 'Ayarlar': 'Settings', 'Dil': 'Language', 'Türkçe': 'Türkçe', 'Ara': 'Search', 'Borsa API ayarları': 'Exchange API settings', 'Piyasa bağlanıyor': 'Connecting to market',
   'Borsalar': 'Exchanges', 'İzleme listesine varlık ekle': 'Add to watchlist', 'Binance listesini daralt': 'Collapse the Binance list',
   'Alpaca listesini daralt': 'Collapse the Alpaca list', 'Borsalar panelini kapat': 'Close the exchanges panel', '{0} listesini {1}': '{1} the {0} list',
   'daralt': 'Collapse', 'aç': 'Expand', 'CANLI': 'LIVE', 'Canlı hesap': 'Live account', 'RSI botu': 'RSI bot', 'İşlem geçmişi': 'Order history',
@@ -262,13 +262,11 @@ if (language === 'en') {
   }
 }
 document.querySelectorAll('[data-language]').forEach(button => {
-  const other = language === 'tr' ? 'en' : 'tr';
-  button.textContent = other.toUpperCase();
-  button.lang = other;
-  button.setAttribute('aria-label', other === 'en' ? 'Switch to English' : 'Türkçeye geç');
-  button.title = button.getAttribute('aria-label');
+  const choice = button.dataset.language;
+  button.setAttribute('aria-pressed', String(choice === language));
   button.addEventListener('click', () => {
-    try { localStorage.setItem('language', other); } catch { return; }
+    if (choice === language) return;
+    try { localStorage.setItem('language', choice); } catch { return; }
     location.reload();
   });
 });
